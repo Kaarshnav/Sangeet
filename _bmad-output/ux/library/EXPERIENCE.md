@@ -18,10 +18,10 @@ Floating dock with four tabs: **Home, Library, Playlists, Search**. Library hold
 <a id="topbar"></a>
 | Screen | Left | Center | Right |
 |---|---|---|---|
-| Home | Sangeet mark and name | none | equalizer icon |
-| Library, Playlists, Search | Home button (back to Home) | screen title | equalizer icon |
+| Home | Sangeet mark and name | none | equalizer icon (hidden in v1), settings gear, ⋯ menu |
+| Library, Playlists, Search | Home button (back to Home) | screen title | equalizer icon (hidden in v1), settings gear, ⋯ menu |
 
-The equalizer icon is a **v2** feature (FR-60 to FR-66). Design the slot now; ship it hidden in v1, show it in v2.
+The ⋯ menu holds: Playlists: New playlist; every screen: Rescan library, Open Sangeet folder in Files. The equalizer icon is a **v2** feature (FR-60 to FR-66). Design the slot now; ship it hidden in v1, show it in v2.
 
 ## Home
 <a id="home"></a>
@@ -35,7 +35,7 @@ One floating container, a slightly darker shade of the current screen color (dar
 <a id="library"></a>
 | Segment | Content |
 |---|---|
-| Songs | "Play all" and "Shuffle" buttons with song count; rows of 48px cover, title, artist, duration; sort (title, artist, date added) |
+| Songs | "Play all" and "Shuffle" buttons with song count; rows of 48px cover, title, artist, duration (sorting is a v2 feature; Songs are ordered by title) |
 | Albums | 2-column cover grid |
 | Artists | initial-letter avatar, name, song count |
 | Folders | folders with song counts |

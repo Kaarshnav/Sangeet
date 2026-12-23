@@ -48,7 +48,7 @@ Per [DESIGN.md](../../branding/DESIGN.md#colors): blurred cover plus dominant-co
 | Empty queue | tint screen with mark | "Nothing playing" / "Pick a song from your library to start." / button "Browse library" |
 | Restoring session | pulsing mark, never autoplays; ends showing last track paused | none |
 | Last track ends, repeat off | stays on last track paused at 0:00 | n/a |
-| Dark / light | player over art is the same in both; no-art and empty screens follow system | n/a |
+| Dark / light | player over art is the same in both; no-art and empty screens follow the chosen theme (Light, Dark or System) | n/a |
 
 ## Accessibility
 <a id="a11y"></a>

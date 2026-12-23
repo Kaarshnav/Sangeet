@@ -6,7 +6,7 @@ category: ux-product
 description: "Lightweight single-flow UX spec for the Sangeet album and artist detail screens."
 agents: [bmad-agent-ux-designer]
 companions: [EXPERIENCE.md]
-status: draft
+status: final
 created: "2026-12-23"
 updated: "2026-12-23"
 ---
@@ -26,4 +26,4 @@ See [EXPERIENCE.md#rules-and-states](EXPERIENCE.md#rules-and-states).
 Warm cream, large soft cover, saffron links, same floating dock.
 
 ## Open questions
-- Is "Various artists" for compilations needed in v1? Owner: user.
+- Decided: compilations show "Various artists" and per-track artists.

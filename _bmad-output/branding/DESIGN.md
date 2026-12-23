@@ -12,14 +12,16 @@ colors:
   ink-primary: '#1C1B1F'
   ink-secondary: '#6B6460'
   border-hairline: '#EDE6E1'
-  brand-saffron-dark: '#FF7A5C'
-  primary-dark: '#FF7A5C'
-  on-primary-dark: '#121014'
-  surface-base-dark: '#121014'
-  surface-raised-dark: '#1D1A1F'
-  ink-primary-dark: '#F5F2F0'
-  ink-secondary-dark: '#A69E99'
-  border-hairline-dark: '#2C2830'
+  critical: '#B3261E'
+  brand-saffron-dark: '#FF8264'
+  primary-dark: '#FF8264'
+  on-primary-dark: '#1A100C'
+  surface-base-dark: '#14110F'
+  surface-raised-dark: '#221D1A'
+  ink-primary-dark: '#F4EEE9'
+  ink-secondary-dark: '#A39A93'
+  border-hairline-dark: '#2A2421'
+  critical-dark: '#FF8A80'
 typography:
   display:
     fontFamily: 'SF Pro Display, system-ui, sans-serif'
@@ -78,7 +80,10 @@ Sangeet is a calm, private music player: no accounts, no ads, no internet. The l
 - **Primary (`#C93A22`)** is the interactive accent for buttons, links, active tab and progress (5.11:1 on white with white text; 4.72:1 on the tint).
 - **Surface tint (`#FFF4EE`)** is the warm background for cards and the now-playing screen.
 - **Ink (`#1C1B1F`, secondary `#6B6460`)** is 15.85:1 and 5.81:1 on white.
-- **Dark mode:** near-black `#121014`, accent `#FF7A5C` (7.38:1), ink `#F5F2F0` (16.98:1), secondary `#A69E99` (7.18:1).
+- **Page background:** app screens use `surface-tint` (`#FFF4EE`) as the page color in light mode and `surface-base-dark` in dark mode; `surface-base` white is for cards and sheets.
+- **Dock:** the floating dock is a slightly darker shade of the current page color (10% toward a warm brown in light mode, 7% toward white in dark mode), with the now-playing card a lighter inset panel and a visible gap above the tabs. The active tab is a filled `primary` pill.
+- **Critical** (`#B3261E` light 6.05:1 on tint, `#FF8A80` dark 8.24:1): destructive actions and "Unavailable" labels only.
+- **Dark mode:** warm charcoal `#14110F`, cards `#221D1A`, accent `#FF8264` (7.73:1), button text `#1A100C` on accent (7.68:1), ink `#F4EEE9` (16.34:1), secondary `#A39A93` (6.81:1). Theme is user-selectable: Light, Dark or System (default).
 - **Adaptive artwork backdrop (yes, it changes per album):** on the now-playing screen the background is derived from the current cover: a blurred, enlarged copy of the art plus a dominant color wash, crossfaded over 400ms when the track changes (like the Samsung lock-screen widget). Outside the now-playing screen, surfaces stay white/tint.
 - Backdrop rules: pick the dominant color, clamp its lightness so it never goes near pure white or black, and add a scrim. Choose light or dark text from the measured luminance of the result so text stays at 4.5:1 or better.
 - Brand saffron stays the fixed accent (play button, progress) and never takes on the art's color; the art colors only the background. If saffron clashes with the backdrop (similar hue or under 3:1), the progress bar and play button switch to white or ink.

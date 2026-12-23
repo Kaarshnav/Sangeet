@@ -26,4 +26,4 @@ See [EXPERIENCE.md#states](EXPERIENCE.md#states).
 Same warm cream, saffron accents and floating dock as the library.
 
 ## Open questions
-- Sort option in the playlist menu: left in the mockup, to confirm or drop in build. Owner: user.
+- Decided: no sort in v1; sorting comes in v2.
