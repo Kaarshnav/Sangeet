@@ -8,7 +8,25 @@ The layout borrows its structure from Samsung Music (tabbed library, persistent 
 
 ## What the UI looks like
 
-See [_bmad-output/ux/DESIGN-README.md](_bmad-output/ux/DESIGN-README.md) for screenshots of every screen: empty state, home and floating dock, library, now playing, queue, playlists, album and artist, favourites, recents, settings, and the add-to-playlist and import sheets.
+Static renders of the interactive mockups. The full set, with specs, is in [_bmad-output/ux/DESIGN-README.md](_bmad-output/ux/DESIGN-README.md).
+
+### Brand
+<table><tr><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/app-icon.png" width="260"><br><sub>App icon</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/brand-book.png" width="260"><br><sub>Brand book</sub></td></tr></table>
+
+### Home and floating dock
+<table><tr><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/home.png" width="230"><br><sub>Home</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/home-dark.png" width="230"><br><sub>Home, dark</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/empty-state.png" width="230"><br><sub>First run</sub></td></tr></table>
+
+### Library
+<table><tr><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/library-songs.png" width="175"><br><sub>Songs</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/library-albums.png" width="175"><br><sub>Albums</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/playlists.png" width="175"><br><sub>Playlists</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/search.png" width="175"><br><sub>Search</sub></td></tr></table>
+
+### Now Playing and queue
+<table><tr><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/now-playing-playing.png" width="230"><br><sub>Playing</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/now-playing-no-artwork.png" width="230"><br><sub>No artwork</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/queue.png" width="230"><br><sub>Queue</sub></td></tr></table>
+
+### Playlists, albums and artists
+<table><tr><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/playlist-detail.png" width="230"><br><sub>Playlist</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/album-detail.png" width="230"><br><sub>Album</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/artist-detail.png" width="230"><br><sub>Artist</sub></td></tr></table>
+
+### Favourites, recents, settings and sheets
+<table><tr><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/favourites.png" width="175"><br><sub>Favourites</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/recently-played.png" width="175"><br><sub>Recently played</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/settings.png" width="175"><br><sub>Settings</sub></td><td align="center" valign="top"><img src="_bmad-output/ux/screenshots/add-to-playlist.png" width="175"><br><sub>Add to playlist</sub></td></tr></table>
 
 ## v1 scope
 
