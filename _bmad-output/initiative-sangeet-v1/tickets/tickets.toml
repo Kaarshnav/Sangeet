@@ -1,0 +1,72 @@
+# Sangeet v1 epics, in build order
+
+[[epic]]
+id = 1
+slug = "epic-foundation-spikes"
+title = "Foundation and risk spikes"
+description = "A running iPhone app skeleton, a visible Sangeet folder in Files, and written proof that audio playback, tag reading and the database work before screens are built."
+covers = ["CAP-1"]
+okrs = ["OKR-2"]
+
+[[epic]]
+id = 2
+slug = "epic-library-scan-first-run"
+title = "Library scan and first run"
+description = "A new listener sees how to add music, and files copied into the Sangeet folder or sent by Open in or AirDrop appear in the library."
+covers = ["CAP-2"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "Foundation and risk spikes" }]
+
+[[epic]]
+id = 3
+slug = "epic-browse-find-music"
+title = "Browse and find music"
+description = "A listener browses Home, Songs, Albums, Artists and Folders, opens album and artist pages, and searches, all inside the dock, top bar and theme shell."
+covers = ["CAP-3"]
+okrs = []
+after = [{ epic = 2, needs = "Library scan and first run" }]
+
+[[epic]]
+id = 4
+slug = "epic-play-music"
+title = "Play music"
+description = "A listener plays songs in the background and from the lock screen, with Now Playing, mini-player, queue, shuffle, repeat, speed, 30-second jump and last-session restore."
+covers = ["CAP-4"]
+okrs = ["OKR-2"]
+after = [{ epic = 3, needs = "Browse and find music" }]
+
+[[epic]]
+id = 5
+slug = "epic-playlists"
+title = "Playlists"
+description = "A listener creates and manages playlists, adds songs from any song or from an Add songs picker, and playlists survive file changes."
+covers = ["CAP-5"]
+okrs = ["OKR-3"]
+after = [{ epic = 4, needs = "Play music" }]
+
+[[epic]]
+id = 6
+slug = "epic-favourites-recents"
+title = "Favourites and recently played"
+description = "A listener hearts songs, sees a Favourites list, and sees the last 100 played songs."
+covers = ["CAP-6"]
+okrs = ["OKR-3"]
+after = [{ epic = 4, needs = "Play music" }]
+
+[[epic]]
+id = 7
+slug = "epic-settings-about"
+title = "Settings and About"
+description = "A listener opens Settings from any screen to rescan, find the Files folder, change theme and read privacy and help text."
+covers = ["CAP-7"]
+okrs = []
+after = [{ epic = 3, needs = "Browse and find music" }]
+
+[[epic]]
+id = 8
+slug = "epic-release-readiness"
+title = "Quality and release readiness"
+description = "The v1 app is verified accessible, private, fast on a large library and tested on a real iPhone, with its mono icon and launch screen in place."
+covers = ["CAP-8"]
+okrs = ["OKR-1", "OKR-2"]
+after = [{ epic = 5, needs = "Playlists" }, { epic = 6, needs = "Favourites and recently played" }, { epic = 7, needs = "Settings and About" }]
