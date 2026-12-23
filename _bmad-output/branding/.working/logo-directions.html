@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Sangeet logo directions</title>
+<style>
+:root{--ink:#1c1b1f;--c:#F2542D}
+body{margin:0;font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif;background:#f6f5f3;color:var(--ink);padding:32px}
+h1{font-size:26px;margin:0 0 4px}p.s{margin:0 0 28px;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 3px #0001}
+.card h2{margin:0;font-size:18px}.card .d{color:#666;font-size:13px;margin:4px 0 16px;min-height:54px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tile{width:120px;height:120px;border-radius:27%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#FF7A45,#E8362F)}
+.tile svg{width:68%;height:68%}
+.tile.dark{background:#111;color:#FF7A45}
+.tile.mono{background:#fff;color:#111;border:1px solid #ddd}
+.tile.s32{width:32px;height:32px;border-radius:8px}
+.lbl{font-size:11px;color:#888;text-align:center;margin-top:4px}
+.lock{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #eee}
+.lock svg{width:44px;height:44px;color:var(--c)}
+.wm{font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1}
+.dv{font-family:"Kohinoor Devanagari","Noto Sans Devanagari","Devanagari Sangam MN",sans-serif;font-size:15px;color:#666;margin-top:2px}
+</style>
+<h1>Sangeet — 4 logo directions</h1>
+<p class="s">Each shown as app icon (light, dark, mono) and at 32px favicon size, with a wordmark lockup. Sketches only — pick a favourite or mix.</p>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="A" viewBox="0 0 100 100"><text x="50" y="72" text-anchor="middle" font-size="68" font-weight="700" fill="currentColor" font-family="Kohinoor Devanagari,Noto Sans Devanagari,Devanagari Sangam MN,sans-serif">सं</text></symbol>
+<symbol id="B" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M12 28H88" stroke-width="9"/><g stroke-width="8"><path d="M24 28V56"/><path d="M37 28V74"/><path d="M50 28V88"/><path d="M63 28V66"/><path d="M76 28V48"/></g></g></symbol>
+<symbol id="C" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="36" cy="70" r="16"/><rect x="47" y="14" width="9" height="58" rx="4.5"/><path d="M56 14C74 20 80 34 74 50C72 40 66 32 56 30Z"/></g></symbol>
+<symbol id="D" viewBox="0 0 100 100"><path d="M72 28C72 12 28 12 28 36C28 58 72 44 72 66C72 90 28 90 28 72" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="grid">
+<script>
+const D=[
+["A","1 · Sam (सं) letterform","The Devanagari syllable 'सं' — first sound of संगीत. Most culturally rooted and unique. Detail is fine at app-icon size; the dot (anusvara) can double as a 'play' dot. Needs a licensed or outlined font."],
+["B","2 · Shirorekha waves","Devanagari's signature headline bar with equalizer bars hanging from it. Reads as sound at once, nods to the script without needing it. Very clean at 32px."],
+["C","3 · Bindu note","A music note whose head is the bindu dot. Friendly and obvious; safest, but the most generic of the four."],
+["D","4 · Flowing S","One ribbon forming an S, like a sound wave or sitar string. Latin-first, modern, Apple-Music-clean. Least tied to Devanagari."]];
+for(const [k,t,d] of D)document.write(`<div class="card"><h2>${t}</h2><div class="d">${d}</div>
+<div class="row"><div><div class="tile"><svg><use href="#${k}"/></svg></div><div class="lbl">light</div></div>
+<div><div class="tile dark"><svg><use href="#${k}"/></svg></div><div class="lbl">dark</div></div>
+<div><div class="tile mono"><svg><use href="#${k}"/></svg></div><div class="lbl">mono</div></div>
+<div><div class="tile s32"><svg><use href="#${k}"/></svg></div><div class="lbl">32px</div></div></div>
+<div class="lock"><svg><use href="#${k}"/></svg><div><div class="wm">Sangeet</div><div class="dv">संगीत</div></div></div></div>`)
+</script></div>

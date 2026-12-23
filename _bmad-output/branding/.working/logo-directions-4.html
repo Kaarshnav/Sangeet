@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Sangeet logo directions</title>
+<style>
+:root{--ink:#1c1b1f;--c:#F2542D}
+body{margin:0;font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif;background:#f6f5f3;color:var(--ink);padding:32px}
+h1{font-size:26px;margin:0 0 4px}p.s{margin:0 0 28px;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 3px #0001}
+.card h2{margin:0;font-size:18px}.card .d{color:#666;font-size:13px;margin:4px 0 16px;min-height:54px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tile{width:120px;height:120px;border-radius:27%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#FF7A45,#E8362F)}
+.tile svg{width:68%;height:68%}
+.tile.dark{background:#111;color:#FF7A45}
+.tile.mono{background:#fff;color:#111;border:1px solid #ddd}
+.tile.s32{width:32px;height:32px;border-radius:8px}
+.lbl{font-size:11px;color:#888;text-align:center;margin-top:4px}
+.lock{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #eee}
+.lock svg{width:44px;height:44px;color:var(--c)}
+.wm{font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1}
+.dv{font-family:"Kohinoor Devanagari","Noto Sans Devanagari","Devanagari Sangam MN",sans-serif;font-size:15px;color:#666;margin-top:2px}
+</style>
+<h1>Sangeet — round 4: bars that form a wave</h1>
+<p class="s">Each shown as app icon (light, dark, mono) and at 32px favicon size, with a wordmark lockup. Sketches only — pick a favourite or mix.</p>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="B" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M12 28H88" stroke-width="9"/><g stroke-width="8"><path d="M24 28V56"/><path d="M37 28V74"/><path d="M50 28V88"/><path d="M63 28V66"/><path d="M76 28V48"/></g></g></symbol>
+<symbol id="P" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M8 20H92" stroke-width="8"/><g stroke-width="6.5"><path d="M12.0 26.0V58.0"/><path d="M21.5 26.0V76.1"/><path d="M31.0 26.0V83.6"/><path d="M40.5 26.0V76.1"/><path d="M50.0 26.0V58.0"/><path d="M59.5 26.0V39.9"/><path d="M69.0 26.0V32.4"/><path d="M78.5 26.0V39.9"/><path d="M88.0 26.0V58.0"/></g></g></symbol>
+<symbol id="Q" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="6.5"><path d="M12.0 46.0V88.0"/><path d="M21.5 23.4V88.0"/><path d="M31.0 14.0V88.0"/><path d="M40.5 23.4V88.0"/><path d="M50.0 46.0V88.0"/><path d="M59.5 68.6V88.0"/><path d="M69.0 78.0V88.0"/><path d="M78.5 68.6V88.0"/><path d="M88.0 46.0V88.0"/></g></symbol>
+<symbol id="R" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="6.5"><path d="M12.0 43.0V57.0"/><path d="M21.5 32.4V67.6"/><path d="M31.0 19.4V80.6"/><path d="M40.5 9.6V90.4"/><path d="M50.0 6.0V94.0"/><path d="M59.5 9.6V90.4"/><path d="M69.0 19.4V80.6"/><path d="M78.5 32.4V67.6"/><path d="M88.0 43.0V57.0"/></g></symbol>
+<symbol id="T" viewBox="0 0 100 100"><g stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="6.5"><path d="M8 20H92" stroke-width="8"/><g opacity=".55"><path d="M12.0 26.0V58.0"/><path d="M21.5 26.0V76.1"/><path d="M31.0 26.0V83.6"/><path d="M40.5 26.0V76.1"/><path d="M50.0 26.0V58.0"/><path d="M59.5 26.0V39.9"/><path d="M69.0 26.0V32.4"/><path d="M78.5 26.0V39.9"/><path d="M88.0 26.0V58.0"/></g><path d="M12.0 58.0 L21.5 76.1 L31.0 83.6 L40.5 76.1 L50.0 58.0 L59.5 39.9 L69.0 32.4 L78.5 39.9 L88.0 58.0" stroke-width="5" fill="none" stroke-linejoin="round"/></g></symbol>
+</defs></svg>
+<div class="grid">
+<script>
+const D=[
+["B","Reference · Shirorekha waves","Current favourite: bar heights are free."],
+["P","4a · Bar + wave-hang","Same headline bar, but the bar bottoms trace one full sine wavelength. Keeps the Devanagari bar and adds a visible wave."],
+["Q","4b · Rising wave","Bars standing on a baseline, tops tracing a sine wave. Reads as 'wave' and 'equalizer' at once; the simplest version."],
+["R","4c · Swell waveform","Centered bars swelling and fading like a real audio waveform of a note. Most literal 'sound wave'."],
+["T","4d · Bar + wave line","Headline bar, faded bars, and a solid wave line through the tips. Clearest 'wavelength' and still hangs from the bar."]];
+for(const [k,t,d] of D)document.write(`<div class="card"><h2>${t}</h2><div class="d">${d}</div>
+<div class="row"><div><div class="tile"><svg><use href="#${k}"/></svg></div><div class="lbl">light</div></div>
+<div><div class="tile dark"><svg><use href="#${k}"/></svg></div><div class="lbl">dark</div></div>
+<div><div class="tile mono"><svg><use href="#${k}"/></svg></div><div class="lbl">mono</div></div>
+<div><div class="tile s32"><svg><use href="#${k}"/></svg></div><div class="lbl">32px</div></div></div>
+<div class="lock"><svg><use href="#${k}"/></svg><div><div class="wm">Sangeet</div><div class="dv">संगीत</div></div></div></div>`)
+</script></div>

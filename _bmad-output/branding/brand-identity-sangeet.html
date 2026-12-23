@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sangeet Brand Book</title>
+<style>
+:root{--s:#E8452C;--p:#C93A22;--t:#FFF4EE;--ink:#1C1B1F;--i2:#6B6460;--h:#EDE6E1}
+body.dk{--t:#121014;--ink:#F5F2F0;--i2:#A69E99;--h:#2C2830;--p:#FF7A5C;--s:#FF7A5C;background:#121014}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif;color:var(--ink);background:#fff;transition:.3s}
+main{max-width:980px;margin:auto;padding:40px 24px}section{margin:48px 0}h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--i2);margin:0 0 16px}
+.hero{display:flex;align-items:center;gap:20px}.hero img{width:92px}.w{font-weight:800;font-size:56px;letter-spacing:-.03em;line-height:1}.d{font-family:"Kohinoor Devanagari","Noto Sans Devanagari",sans-serif;color:var(--p);font-size:22px}.tag{color:var(--i2);margin-top:6px}
+.btn{border:1px solid var(--h);background:none;color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;float:right}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.sw div{border:1px solid var(--h);border-radius:16px;overflow:hidden;cursor:pointer;font-size:12px}.sw i{display:block;height:64px}.sw span{display:block;padding:8px}.sw b{display:block}
+.tiles{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}.tile{width:110px;height:110px;border-radius:27%;display:grid;place-items:center;background:linear-gradient(145deg,#FF7A45,#E8362F)}.tile svg{width:68%}.tile.k{background:#111}.tile.m{background:#fff;border:1px solid #ddd}.tile.f{width:32px;height:32px;border-radius:8px}
+.demo{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}@media(max-width:700px){.demo{grid-template-columns:1fr}}
+.phone{height:560px;border-radius:36px;position:relative;overflow:hidden;color:#fff;padding:22px;display:flex;flex-direction:column;transition:background .5s;background:var(--bg)}
+.phone:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}.phone>*{position:relative}
+.art{height:240px;border-radius:28px;background:var(--art);box-shadow:0 8px 24px #0004;margin-top:18px}.ti{text-align:center;font-weight:700;margin-top:16px}.ar{text-align:center;font-size:13px;opacity:.8}
+.glass{margin-top:auto;border-radius:28px;padding:16px;background:rgba(255,255,255,.18);backdrop-filter:blur(20px)}.bar{height:4px;background:#fff5;border-radius:2px}.bar i{display:block;width:30%;height:100%;background:#fff;border-radius:2px}
+.ct{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:18px}.pl{width:46px;height:46px;border-radius:50%;background:#fff;color:#C93A22;display:grid;place-items:center;font-size:14px}
+.pick{display:flex;gap:10px;margin-bottom:12px}.pick button{width:46px;height:46px;border-radius:12px;border:2px solid var(--h);cursor:pointer;background:var(--art)}
+.dr li{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--h);padding:8px;text-align:left}
+</style>
+<main><button class="btn" onclick="document.body.classList.toggle('dk')">Light / Dark</button>
+<svg width="0" height="0" style="position:absolute"><symbol id="m" viewBox="0 0 100 100"><path d="M6 54H22L32 34L44 74L55 22L65 60L71 54H78" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="54" r="6" fill="currentColor"/></symbol></svg>
+<div class="hero"><img src="logos/sangeet-mark.svg" alt=""><div><div class="w">Sangeet</div><div class="d">संगीत</div><div class="tag">Every beat, offline.</div></div></div>
+<section><h2>App icon, light, dark, mono, 32px</h2><div class="tiles">
+<div class="tile" style="color:#fff"><svg><use href="#m"/></svg></div><div class="tile k" style="color:#FF7A5C"><svg><use href="#m"/></svg></div><div class="tile m" style="color:#111"><svg><use href="#m"/></svg></div><div class="tile f" style="color:#fff"><svg><use href="#m"/></svg></div></div></section>
+<section><h2>Colour (click to copy)</h2><div class="sw" id="sw"></div></section>
+<section><h2>Now-playing: background adapts to the album cover</h2><div class="demo"><div class="phone" id="ph"><div class="art"></div><div class="ti" id="tt">Withorwithout</div><div class="ar" id="aa">Parcels</div><div class="glass"><div class="bar"><i></i></div><div class="ct"><span>⇄</span><span>⏮</span><span class="pl">❚❚</span><span>⏭</span><span>＋</span></div></div></div>
+<div><div class="pick" id="pk"></div><ul class="dr"><li>Tap a cover: the backdrop becomes a blurred, colour-washed copy of the art and crossfades (400ms).</li><li>Text sits on a glass panel and scrim, never straight on the art, so it stays AA-readable.</li><li>The UI accent stays fixed; if it clashes with the cover, controls switch to white or ink.</li><li>No cover: warm tint backdrop with the Sangeet mark.</li></ul></div></div></section>
+<section><h2>Voice</h2><table><tr><th>Do</th><th>Don't</th></tr><tr><td>Add music from the Files app</td><td>Sync your cloud library</td></tr><tr><td>No music yet. Copy songs into Sangeet.</td><td>Oops! Something went wrong!</td></tr><tr><td>Couldn't play this file. It may be damaged.</td><td>Error 0x82</td></tr></table></section></main>
+<script>
+const C=[["#E8452C","Brand saffron (logo, large fills)"],["#C93A22","Primary 5.11:1 white"],["#FFF4EE","Surface tint"],["#1C1B1F","Ink 15.85:1"],["#6B6460","Ink secondary 5.81:1"],["#121014","Dark surface"],["#FF7A5C","Dark accent 7.38:1"],["#F5F2F0","Dark ink 16.98:1"]];
+sw.innerHTML=C.map(([h,n])=>`<div onclick="navigator.clipboard&&navigator.clipboard.writeText('${h}')"><i style="background:${h}"></i><span><b>${h}</b>${n}</span></div>`).join("");
+const A=[["linear-gradient(135deg,#4b6a88,#d9a066 60%,#7a3b3b)","#6b5a3a","Withorwithout","Parcels"],["linear-gradient(135deg,#1d3a5f,#2fa4a0)","#1f5f6b","Blue Hour","Example Artist"],["linear-gradient(135deg,#8e2c5a,#f2a65a)","#8a3a52","Golden Light","Example Artist"]];
+pk.innerHTML=A.map((a,i)=>`<button style="--art:${a[0]}" onclick="s(${i})"></button>`).join("");
+function s(i){const a=A[i];ph.style.setProperty("--bg",`linear-gradient(${a[1]},${a[1]})`);ph.style.setProperty("--art",a[0]);ph.style.background=`${a[1]}`;tt.textContent=a[2];aa.textContent=a[3];ph.querySelector('.art').style.background=a[0]}
+s(0)
+</script></html>
