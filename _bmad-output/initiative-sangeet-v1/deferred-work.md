@@ -1,0 +1,15 @@
+- source_plan: `_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md`
+  summary: Release plist still ships `NSAllowsLocalNetworking` true; make it Debug-only.
+  evidence: ios/Sangeet/Info.plist is shared by Debug and Release; INV-1 offline stance does not need it. Needs Xcode config split (S7.2).
+- source_plan: `_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md`
+  summary: Unverified: COLLATE NOCASE folds ASCII only, so non-ASCII case variants of a path may create two track rows.
+  evidence: Comment in 0001_init.ts admits it. Settle by checking iOS file-system case behaviour on device, then use a normalised lowercase key column if needed.
+- source_plan: `_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md`
+  summary: Record TagLib licence choice (MPL vs LGPL), add NOTICE, pin source by commit or checksum, and decide on zlib.
+  evidence: ios/TagLib/TagLib.podspec lists both licences, fetches a mutable tag at pod install, builds without zlib so compressed ID3v2 frames are dropped.
+- source_plan: `_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md`
+  summary: Improve spike measurement: timer-based peak memory, cold vs warm art cache, 1,000-file set generator, S0.2/S0.5 result doc, set pitchAlgorithm, async AVURLAsset duration load.
+  evidence: ScanSpike samples memory only between batches of 25; docs/ has reports for S0.3 and S0.4 only; deprecated sync duration API per file.
+- source_plan: `_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md`
+  summary: TagLib on malformed files can crash with a signal that catch(...) cannot stop; harden or isolate before epic 2 scans user libraries.
+  evidence: TagLibWrapper.mm only catches C++ exceptions; INV-5 requires no crash. Unverified until fuzzed on device.

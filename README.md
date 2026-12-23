@@ -4,7 +4,7 @@ An offline-first music player for iPhone. It plays MP3, M4A and FLAC files you c
 
 The layout borrows its structure from Samsung Music (tabbed library, persistent now-playing card, full-screen player) with a clean, calm look in the style of Apple Music. Light, Dark and System themes.
 
-> **Status:** planning and design are complete. No app code exists yet. Implementation starts with the Epic 0 spikes.
+> **Status:** planning and design are complete. Epic 1 (foundation and spikes) is built: the app scaffold, Files visibility, the database layer and a debug-only spike harness exist. The device results for spikes S0.3 and S0.4 are still pending (see [docs](docs/)). There are no finished screens yet.
 
 ## What the UI looks like
 
@@ -43,6 +43,51 @@ Out of scope for v1: Android, cloud sync, streaming, accounts, ads, Apple Music 
 Bare React Native CLI with TypeScript (strict), no Expo. react-native-track-player for playback, SQLite (op-sqlite) for the library, MMKV for settings, React Navigation, Reanimated, FlashList and Zustand. A native Swift module wraps TagLib for reading tags. Playback sits behind a `PlayerEngine` port so the engine can be swapped later.
 
 Choices stay provisional until spikes S0.3 (playback) and S0.4 (tags and scan) report. Details: [architecture spine](_bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md).
+
+## Build and run
+
+Requirements (the project does not build without them):
+
+| Tool | Version | If missing |
+|---|---|---|
+| Xcode | Recent release; built here with 27.3 | Install from the Mac App Store, open it once, then run `sudo xcodebuild -runFirstLaunch` |
+| Node.js | 22.13 or newer; pinned in `.tool-versions` as 22.23.4 | `asdf install` (reads `.tool-versions`) or install from nodejs.org |
+| Ruby and Bundler | 3.4.3 in `.tool-versions` (any Ruby 3.x works) | `asdf install`, then `gem install bundler` |
+| CocoaPods | installed by Bundler from the `Gemfile` | `bundle install` (do not use a global `pod`) |
+| Watchman | optional but recommended | `brew install watchman` |
+
+Steps from a fresh clone:
+
+```sh
+npm install
+bundle install
+bundle exec pod install --project-directory=ios   # first run downloads TagLib 2.3.2 from GitHub and takes a few minutes
+npm run ios                                        # Debug build on the Simulator
+```
+
+Checks: `npx tsc --noEmit`, `npm run lint`, `npm test`.
+Command-line build: `xcodebuild -workspace ios/Sangeet.xcworkspace -scheme Sangeet -sdk iphonesimulator build`.
+
+### Running on an iPhone
+
+Open `ios/Sangeet.xcworkspace` in Xcode, select the Sangeet target, set your own Team under Signing, and run on the connected iPhone. The bundle id is `com.rajneesh.sangeet`; change it only if that id is not available to your Apple account.
+
+### Pinned versions
+
+React Native 0.89.1, React 19.3.0, TypeScript 6.0.3 (the version the RN 0.89 template supports; the architecture spine listed 7.1.2 as the registry's latest, which the template does not use), react-native-track-player 4.1.2, @op-engineering/op-sqlite 19.0.8, TagLib 2.3.2 (local podspec). Dependencies are exact; upgrade deliberately, not by accident. Every new dependency is checked for networking code first (AD-11).
+
+iOS deployment target: 15.1 (React Native 0.89's minimum). iPhone 12 shipped with iOS 14 and can run iOS 15 and later, so it is covered. [Verify on a physical iPhone 12-class device.]
+
+### Files app folder (testers)
+
+The app declares `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` in `Info.plist` (Debug and Release share one plist). Your music goes in Files under **On My iPhone, Sangeet**.
+
+- The folder may not appear until the app has been launched once, and may only appear when it is not empty. The app writes a small text file on first launch so the folder shows up. [Verify on device]
+- Deleting the app deletes everything in this folder. Keep a copy of your music elsewhere.
+
+### Spike harness (debug only)
+
+Debug builds open a harness instead of a real UI, with three tabs: Playback (S0.3), Tags and scan (S0.4) and Database (S0.5). Release builds show only a placeholder and contain none of the spike code. To run the spikes, copy test audio into the Sangeet folder in Files, launch a Debug build on a physical iPhone, and record the results in [docs/spike-s0-3-playback.md](docs/spike-s0-3-playback.md) and [docs/spike-s0-4-tags-scan.md](docs/spike-s0-4-tags-scan.md). Both reports read "pending" until that is done.
 
 ## Project documents
 
