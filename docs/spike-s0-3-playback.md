@@ -4,10 +4,12 @@
 
 - Harness: `src/spikes/PlaybackSpike.tsx` (Debug build only, "Playback" tab)
 - Library under test: react-native-track-player 4.1.2 (provisional, see AD-4 in the architecture spine)
-- Device / iOS version: _pending_
-- Date and tester: _pending_
+- Device: _pending_
+- iOS version: _pending_
+- Date: _pending_
+- Tester: _pending_
 
-How to run: copy test files into the app's Documents folder via Files (see README), launch a Debug build on the iPhone, open the Playback tab, tap a file, then work through the checks.
+How to run: generate the test set (`node scripts/generate-test-set.mjs --out <dir>`, needs ffmpeg, see README), copy test files into the app's Documents folder via Files (see README), launch a Debug build on the iPhone, open the Playback tab, tap a file, then work through the checks.
 
 ## Result per format
 
@@ -27,6 +29,7 @@ Use `pass`, `fail` or `n/a`, and add a note for anything odd. Everything starts 
 | Seek in variable bit-rate file (MP3 only) | pending | n/a | n/a |
 | Silent switch on: music still plays | pending | pending | pending |
 | Resume from lock screen after 30+ minutes paused | pending | pending | pending |
+| Files app: "Open Files" shows the Sangeet folder and the copied files | pending | pending | pending |
 | Corrupt or zero-byte file: skipped with a message, no crash | pending | pending | pending |
 
 ## Interruptions and routes (any format)
@@ -50,3 +53,4 @@ _pending_. Decision to record: keep react-native-track-player, or build the smal
 ## Build notes (from the harness build, not from a device)
 
 - Fill in whether react-native-track-player built on React Native 0.89.1 (see README, "Pinned versions").
+- The harness sets the pitch algorithm to Music on each track and shows it in the Playback tab and log. This is a setting, not a device result.

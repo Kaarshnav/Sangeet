@@ -4,25 +4,29 @@
 
 - Harness: `src/spikes/ScanSpike.tsx` ("Tags and scan" tab, Debug build only) with the native module `ios/Sangeet/TagReaderModule.swift` and `TagLibWrapper.mm`
 - Tag library: TagLib 2.3.2 built from source through the local podspec `ios/TagLib/TagLib.podspec`
-- Device / iOS version: _pending_
-- Date and tester: _pending_
+- Device: _pending_
+- iOS version: _pending_
+- Date: _pending_
+- Tester: _pending_
 
 ## Test set
 
-Copy about 1,000 files into Documents (a mix of MP3, M4A and FLAC, in subfolders), including: ID3v1, ID3v2.3, ID3v2.4, Latin-1 and UTF-16 tags, MP4 atoms, FLAC Vorbis comments, a 10 MB embedded picture, a corrupt picture, a zero-byte file, a truncated file, duplicate content in two folders, and a file whose tag duration disagrees with the audio.
+Generate the set with `node scripts/generate-test-set.mjs --out <dir>` (needs ffmpeg; see README). It gives 1,000 files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate). Copy it into Documents. The generator covers MP3 (ID3v2.3), M4A (MP4 atoms) and FLAC (Vorbis comments), a 10 MB embedded picture, a corrupt picture, a zero-byte file, a truncated file and duplicate content in two folders. It does not produce ID3v1, ID3v2.4, Latin-1 or UTF-16 tag variants, or a file whose tag duration disagrees with the audio; add a few such files by hand from real music before the run and note them in the tag table.
 
 ## Scan timing and memory (1,000 files)
 
-| Measure | Value |
-|---|---|
-| Files found | pending |
-| Tags read | pending |
-| Skipped with error | pending |
-| File listing time | pending |
-| Total time | pending |
-| Memory before / peak / after (MB) | pending |
-| Cached art files | pending |
-| UI responsive during scan (manual note) | pending |
+The harness runs the scan twice: cold (art cache cleared first) and warm (cache reused). Peak memory is sampled every 100 ms during each run.
+
+Files found and file listing time are measured once, before the cold run: Files found _pending_; File listing time _pending_.
+
+| Measure | Cold art run | Warm art run |
+|---|---|---|
+| Tags read | pending | pending |
+| Skipped with error | pending | pending |
+| Total time | pending | pending |
+| Memory before / peak / after (MB) | pending | pending |
+| Cached art files | pending | pending |
+| UI responsive during scan (manual note) | pending | pending |
 
 Targets are not set yet; set them from these numbers (see the architecture spine, "Context").
 

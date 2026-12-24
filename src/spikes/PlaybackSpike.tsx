@@ -10,6 +10,7 @@ import {
 import {
   spikePlayer,
   playFile,
+  SPIKE_PITCH_ALGORITHM_NAME,
   setSpikeRate,
 } from '../adapters/player/SpikePlayer';
 import {
@@ -56,7 +57,9 @@ export function PlaybackSpike() {
       const docs = await spikeNative.documentsPath();
       currentFile.current = file.path;
       await playFile(toAbsolutePath(docs, file.path), file.path);
-      push(`playing ${file.path}`);
+      push(
+        `playing ${file.path} (pitch algorithm ${SPIKE_PITCH_ALGORITHM_NAME})`,
+      );
     } catch (e) {
       // INV-5: a bad file is reported, never a crash.
       push(`SKIPPED ${file.path}: ${String(e)}`);
@@ -105,6 +108,9 @@ export function PlaybackSpike() {
           />
         ))}
       </View>
+      <Text style={styles.meta}>
+        Pitch algorithm: {SPIKE_PITCH_ALGORITHM_NAME}
+      </Text>
       <Text style={styles.meta}>
         {files.length} audio files in Documents (tap to play)
       </Text>

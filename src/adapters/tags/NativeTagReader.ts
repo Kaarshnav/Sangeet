@@ -28,6 +28,7 @@ interface NativeTagReaderModule {
   listAudioFiles(maxDepth: number): Promise<NativeAudioFile[]>;
   readTags(relativePath: string): Promise<NativeTagResult>;
   memoryFootprintBytes(): Promise<number>;
+  clearArtCache(): Promise<void>;
 }
 
 function native(): NativeTagReaderModule {
@@ -79,4 +80,5 @@ export const spikeNative = {
   documentsPath: () => native().getDocumentsPath(),
   listAudioFiles: (maxDepth: number) => native().listAudioFiles(maxDepth),
   memoryFootprintBytes: () => native().memoryFootprintBytes(),
+  clearArtCache: () => native().clearArtCache(),
 };

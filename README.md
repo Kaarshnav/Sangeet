@@ -89,6 +89,16 @@ The app declares `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` 
 
 Debug builds open a harness instead of a real UI, with three tabs: Playback (S0.3), Tags and scan (S0.4) and Database (S0.5). Release builds show only a placeholder and contain none of the spike code. To run the spikes, copy test audio into the Sangeet folder in Files, launch a Debug build on a physical iPhone, and record the results in [docs/spike-s0-3-playback.md](docs/spike-s0-3-playback.md) and [docs/spike-s0-4-tags-scan.md](docs/spike-s0-4-tags-scan.md). Both reports read "pending" until that is done.
 
+#### Generate the test set
+
+The 1,000-file set needs `ffmpeg` (macOS: `brew install ffmpeg`); the script stops with a clear message if it is missing.
+
+```
+node scripts/generate-test-set.mjs --out <dir>
+```
+
+It writes 1,000 mixed MP3/M4A/FLAC files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate). Copy the contents into the Sangeet folder in Files. The Tags and scan tab then runs a cold and a warm art scan; the Playback tab shows the pitch algorithm in use.
+
 ## Project documents
 
 | Area | Where |

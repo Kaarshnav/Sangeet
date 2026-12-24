@@ -2,6 +2,7 @@ import TrackPlayer, {
   AppKilledPlaybackBehavior,
   Capability,
   Event,
+  PitchAlgorithm,
   State,
 } from 'react-native-track-player';
 import { SPEED_MAX, SPEED_MIN } from '../../domain/constants';
@@ -48,6 +49,10 @@ export function fileUrl(absolutePath: string): string {
   return `file://${absolutePath.split('/').map(encodeURIComponent).join('/')}`;
 }
 
+/** Pitch-preserving algorithm for music; shown in the harness (E01-REQ-14). */
+export const SPIKE_PITCH_ALGORITHM = PitchAlgorithm.Music;
+export const SPIKE_PITCH_ALGORITHM_NAME = 'Music';
+
 export async function playFile(
   absolutePath: string,
   title: string,
@@ -58,6 +63,7 @@ export async function playFile(
     url: fileUrl(absolutePath),
     title,
     artist: 'Sangeet spike',
+    pitchAlgorithm: SPIKE_PITCH_ALGORITHM,
   });
   await TrackPlayer.play();
 }

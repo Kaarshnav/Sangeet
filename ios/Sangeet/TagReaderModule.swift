@@ -152,6 +152,19 @@ final class TagReaderModule: NSObject {
     }
   }
 
+  /// Spike-only: deletes the thumbnail cache so the next scan is a cold art run (E01-REQ-14).
+  @objc(clearArtCache:rejecter:)
+  func clearArtCache(_ resolve: RCTPromiseResolveBlock, rejecter reject: RCTPromiseRejectBlock) {
+    do {
+      if FileManager.default.fileExists(atPath: artCacheURL.path) {
+        try FileManager.default.removeItem(at: artCacheURL)
+      }
+      resolve(nil)
+    } catch {
+      reject("CacheClearFailed", error.localizedDescription, error)
+    }
+  }
+
   /// Physical memory footprint of this process, for the S0.4 memory capture.
   @objc(memoryFootprintBytes:rejecter:)
   func memoryFootprintBytes(_ resolve: RCTPromiseResolveBlock, rejecter reject: RCTPromiseRejectBlock) {
