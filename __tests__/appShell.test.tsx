@@ -194,10 +194,11 @@ describe('tab memory (E03-REQ-07, 12)', () => {
     expect(flat(one(tree, 'pane-library').props.style).display).toBeUndefined();
   });
 
-  it('leaves slots for the later segments and tabs', async () => {
+  it('leaves a slot for Home; Folders and Search are built', async () => {
     const { tree } = await mount([song('a')]);
     await press(tree, 'segment-folders');
-    expect(host(tree, 'folders-slot')).toHaveLength(1);
+    expect(host(tree, 'folders')).toHaveLength(1);
+    expect(host(tree, 'search')).toHaveLength(1);
     expect(host(tree, 'home-slot')).toHaveLength(1);
   });
 });

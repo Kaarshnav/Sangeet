@@ -8,7 +8,9 @@ import { AlbumPage } from '../browse/AlbumPage';
 import { AlbumsScreen } from '../browse/AlbumsScreen';
 import { ArtistPage } from '../browse/ArtistPage';
 import { ArtistsScreen } from '../browse/ArtistsScreen';
+import { FoldersScreen } from '../browse/FoldersScreen';
 import type { BrowseRoute } from '../browse/routes';
+import { SearchScreen } from '../search/SearchScreen';
 import { SongsScreen } from '../songs/SongsScreen';
 import { useNowPlaying } from '../songs/useNowPlaying';
 import { useTheme } from '../theme';
@@ -66,7 +68,28 @@ export function AppShell({
   };
   const [stack, setStack] = useState<BrowseRoute[]>([]);
   const index = useMemo(() => buildLibraryIndex(songs), [songs]);
-  const open = (r: BrowseRoute) => setStack(st => [...st, r]);
+  const open = (r: BrowseRoute) => {
+    setStack(st => [...st, r]);
+    if (r.from) {
+      setTab('library');
+    }
+  };
+  // Back from a page opened in Search returns to Search, whatever is below it.
+  const back = () => {
+    const top = stack[stack.length - 1];
+    if (top?.from) {
+      setTab('search');
+    }
+    setStack(st => st.slice(0, -1));
+  };
+  const selectTab = (k: TabKey) => {
+    if (k === 'library') {
+      setStack(st =>
+        st.some(r => r.from) ? st.map(r => ({ kind: r.kind, key: r.key })) : st,
+      );
+    }
+    setTab(k);
+  };
   const route = stack[stack.length - 1] ?? null;
   const album =
     route?.kind === 'album' ? index.albumByKey.get(route.key) : null;
@@ -109,7 +132,7 @@ export function AppShell({
         isHome={tab === 'home'}
         title={inPage ? '' : title}
         onHome={() => setTab('home')}
-        onBack={inPage ? () => setStack(st => st.slice(0, -1)) : undefined}
+        onBack={inPage ? back : undefined}
         onRescan={onRescan}
         onOpenFiles={onOpenFiles}
       />
@@ -143,9 +166,10 @@ export function AppShell({
                     onOpen={key => open({ kind: 'artist', key })}
                   />
                 ) : (
-                  <Placeholder
-                    testID={`${s.key}-slot`}
-                    text={`${s.label} are coming soon.`}
+                  <FoldersScreen
+                    songs={songs}
+                    nowPlaying={nowPlaying}
+                    scanning={scanRunning}
                   />
                 )}
               </View>
@@ -172,12 +196,18 @@ export function AppShell({
           />
         </View>
         <View testID="pane-search" style={pane('search')}>
-          <Placeholder testID="search-slot" text="Search is coming soon." />
+          <SearchScreen
+            songs={songs}
+            index={index}
+            nowPlaying={nowPlaying}
+            onOpenAlbum={key => open({ kind: 'album', key, from: 'search' })}
+            onOpenArtist={key => open({ kind: 'artist', key, from: 'search' })}
+          />
         </View>
       </View>
       <Dock
         active={tab}
-        onSelect={setTab}
+        onSelect={selectTab}
         song={current}
         playing={np.playing}
         compact={width > height}

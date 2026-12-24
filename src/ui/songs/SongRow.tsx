@@ -25,6 +25,8 @@ interface Props {
   onPress: (trackId: string) => void;
   /** Second line: the artist (Songs, compilations) or the album (artist page). */
   subline?: 'artist' | 'album';
+  /** Search results: say and show that this row is a song. */
+  typed?: boolean;
 }
 
 /** One VoiceOver element per row (REQ-53); wraps to two lines at large text (REQ-54). */
@@ -34,6 +36,7 @@ export const SongRow = memo(function Row({
   playing,
   onPress,
   subline = 'artist',
+  typed = false,
 }: Props) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -44,7 +47,7 @@ export const SongRow = memo(function Row({
       testID="song-row"
       accessible
       accessibilityRole="button"
-      accessibilityLabel={songLabel(song, current)}
+      accessibilityLabel={`${typed ? 'Song: ' : ''}${songLabel(song, current)}`}
       accessibilityState={{ selected: current, disabled: !song.available }}
       onPress={() => onPress(song.trackId)}
       style={[styles.row, { borderBottomColor: theme.hairline }]}
@@ -66,6 +69,7 @@ export const SongRow = memo(function Row({
           numberOfLines={lines}
           style={[styles.sub, { color: theme.inkSecondary, opacity: grey }]}
         >
+          {typed ? 'Song \u00B7 ' : ''}
           {subline === 'album' ? displayAlbum(song) : displayArtist(song)}
         </Text>
         {song.available ? null : (

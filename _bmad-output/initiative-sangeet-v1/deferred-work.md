@@ -54,3 +54,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-albums-and-artists-plan.md`
   summary: Album and artist index builds on every song change, not on first visit of Albums or Artists.
   evidence: AppShell useMemo(buildLibraryIndex(songs)); re-measure on the 5,000-song check in release readiness.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-folders-and-searches-plan.md`
+  summary: Search ranking is substring and name-only, so a search for an artist lists all their songs and albums among the results.
+  evidence: Review of search.ts ranking. Ask product whether artists and albums rank above songs.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-folders-and-searches-plan.md`
+  summary: Search results are not announced to VoiceOver, and the Folders Back row differs from the top-bar Back used on other pages.
+  evidence: Review of SearchScreen and FoldersScreen; confirm on the device accessibility pass.
