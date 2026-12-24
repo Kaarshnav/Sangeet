@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useReduceMotion } from '../useReduceMotion';
 
 /** Three bars that pulse while playing and rest when paused (REQ-19). Decorative for VoiceOver. */
 export function PulseBars({
@@ -10,9 +11,11 @@ export function PulseBars({
   color: string;
 }) {
   const values = useRef([0, 1, 2].map(() => new Animated.Value(0.4))).current;
+  // Reduce Motion: bars show the state but never pulse (E04-REQ-49).
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
-    if (!playing) {
+    if (!playing || reduceMotion) {
       values.forEach(v => v.setValue(0.4));
       return;
     }
@@ -36,7 +39,7 @@ export function PulseBars({
     );
     loops.forEach(l => l.start());
     return () => loops.forEach(l => l.stop());
-  }, [playing, values]);
+  }, [playing, reduceMotion, values]);
 
   return (
     <View

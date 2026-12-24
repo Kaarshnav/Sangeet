@@ -30,3 +30,5 @@ export const UNSUPPORTED_AUDIO_EXTENSIONS = [
 ] as const;
 /** Previous restarts the song after this many ms, else goes back (E04-REQ-11, 12). */
 export const PREVIOUS_RESTART_MS = 3000;
+/** Long press on Next or Previous jumps this much song time (E04-REQ-31, 32, 36). */
+export const JUMP_MS = 30000;

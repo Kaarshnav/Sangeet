@@ -1,4 +1,6 @@
+import { SPEED_MAX, SPEED_MIN } from '../constants';
 import type { LibrarySong } from '../ports/LibraryStore';
+import type { RepeatMode } from '../ports/PlayerEngine';
 
 export interface NowPlayingState {
   /** Track ids in play order; unavailable songs are never in it (INV-4). */
@@ -12,6 +14,17 @@ export interface PlaybackProgress {
   durationMs: number;
 }
 
+/** Shuffle, repeat and speed; kept apart from the queue so only the player re-renders. */
+export interface PlaybackModes {
+  shuffle: boolean;
+  repeat: RepeatMode;
+  rate: number;
+}
+
+/** Repeat button order (E04-REQ-42). */
+export const nextRepeat = (m: RepeatMode): RepeatMode =>
+  m === 'off' ? 'all' : m === 'all' ? 'one' : 'off';
+
 type Listener = (s: NowPlayingState) => void;
 
 /**
@@ -24,11 +37,21 @@ export interface PlaybackCommands {
     songs: LibrarySong[],
     currentId: string | null,
     playing: boolean,
+    /** Songs dropped after a rescan: `songs` keeps the current play order. */
+    pruned?: boolean,
   ): void;
   play(): void;
   toggle(): void;
   next(): void;
   previous(): void;
+  seekTo(positionMs: number): void;
+  /** Long press on Next or Previous: one 30 s jump of song time (E04-REQ-31, 32). */
+  /** True when the position moved within the same song (the "+30s" cue shows). */
+  jumpForward(): boolean;
+  jumpBack(): boolean;
+  setShuffle(on: boolean): void;
+  setRepeat(mode: RepeatMode): void;
+  setRate(rate: number): void;
 }
 
 /**
@@ -38,6 +61,8 @@ export interface PlaybackCommands {
  */
 export class NowPlayingStore {
   private commands: PlaybackCommands | null = null;
+  /** The list as it was played, before any shuffle; tapping that list's current song changes nothing. */
+  private source: string[] = [];
   private songs = new Map<string, LibrarySong>();
   private progress: PlaybackProgress = { positionMs: 0, durationMs: 0 };
   private progressListeners = new Set<() => void>();
@@ -47,6 +72,8 @@ export class NowPlayingStore {
     playing: false,
   };
   private listeners = new Set<Listener>();
+  private modes: PlaybackModes = { shuffle: false, repeat: 'off', rate: 1 };
+  private modeListeners = new Set<() => void>();
 
   constructor(private random: () => number = Math.random) {}
 
@@ -69,6 +96,26 @@ export class NowPlayingStore {
     this.progressListeners.add(l);
     return () => this.progressListeners.delete(l);
   };
+
+  getModes = (): PlaybackModes => this.modes;
+
+  subscribeModes = (l: () => void): (() => void) => {
+    this.modeListeners.add(l);
+    return () => this.modeListeners.delete(l);
+  };
+
+  mirrorModes(patch: Partial<PlaybackModes>) {
+    const next = { ...this.modes, ...patch };
+    if (
+      next.shuffle === this.modes.shuffle &&
+      next.repeat === this.modes.repeat &&
+      next.rate === this.modes.rate
+    ) {
+      return;
+    }
+    this.modes = next;
+    this.modeListeners.forEach(l => l());
+  }
 
   /** Engine to screens: copy what the engine reports without sending a command. */
   mirror(patch: Partial<NowPlayingState>) {
@@ -121,10 +168,11 @@ export class NowPlayingStore {
     if (this.state.currentId === trackId) {
       // Already current: never restart (REQ-18); resume if paused. A different
       // page still replaces the queue (E03-REQ-38) and keeps the current song.
-      const same =
-        queue.length === this.state.queue.length &&
-        queue.every((id, i) => id === this.state.queue[i]);
+      const sameAs = (ids: string[]) =>
+        queue.length === ids.length && queue.every((id, i) => id === ids[i]);
+      const same = sameAs(this.state.queue) || sameAs(this.source);
       if (!same) {
+        this.source = queue;
         this.set({ queue, currentId: trackId, playing: this.state.playing });
         this.commands?.setQueue(
           this.queueSongs(queue),
@@ -138,6 +186,7 @@ export class NowPlayingStore {
       }
       return;
     }
+    this.source = queue;
     this.set({
       queue,
       currentId: trackId,
@@ -150,6 +199,7 @@ export class NowPlayingStore {
     const ids = visible.filter(s => s.available).map(s => s.trackId);
     if (ids.length > 0) {
       this.remember(visible);
+      this.source = ids;
       this.set({ queue: ids, currentId: ids[0], playing: true });
       this.commands?.setQueue(this.queueSongs(ids), ids[0], true);
     }
@@ -163,6 +213,7 @@ export class NowPlayingStore {
     }
     if (ids.length > 0) {
       this.remember(visible);
+      this.source = ids;
       this.set({ queue: ids, currentId: ids[0], playing: true });
       this.commands?.setQueue(this.queueSongs(ids), ids[0], true);
     }
@@ -176,11 +227,12 @@ export class NowPlayingStore {
     if (queue.length === this.state.queue.length && !gone) {
       return;
     }
+    this.source = this.source.filter(id => ok.has(id));
     const currentId = gone ? null : this.state.currentId;
     const playing = gone ? false : this.state.playing;
     this.set({ queue, currentId, playing });
     this.remember(songs);
-    this.commands?.setQueue(this.queueSongs(queue), currentId, playing);
+    this.commands?.setQueue(this.queueSongs(queue), currentId, playing, true);
   }
 
   togglePlaying() {
@@ -212,5 +264,65 @@ export class NowPlayingStore {
     }
     const at = queue.indexOf(currentId);
     this.set({ ...this.state, currentId: queue[(at + 1) % queue.length] });
+  }
+
+  seekTo(positionMs: number) {
+    if (this.commands) {
+      this.commands.seekTo(positionMs);
+      return;
+    }
+    if (this.state.currentId) {
+      this.mirrorProgress({
+        positionMs:
+          this.progress.durationMs > 1000
+            ? Math.min(
+                Math.max(0, Math.round(positionMs)),
+                this.progress.durationMs - 1000,
+              )
+            : Math.max(0, Math.round(positionMs)),
+        durationMs: this.progress.durationMs,
+      });
+    }
+  }
+
+  jumpForward(): boolean {
+    return this.commands?.jumpForward() === true;
+  }
+
+  jumpBack(): boolean {
+    return this.commands?.jumpBack() === true;
+  }
+
+  setShuffle(on: boolean) {
+    if (this.commands) {
+      this.commands.setShuffle(on);
+    } else {
+      this.mirrorModes({ shuffle: on });
+    }
+  }
+
+  toggleShuffle() {
+    this.setShuffle(!this.modes.shuffle);
+  }
+
+  setRepeat(mode: RepeatMode) {
+    if (this.commands) {
+      this.commands.setRepeat(mode);
+    } else {
+      this.mirrorModes({ repeat: mode });
+    }
+  }
+
+  cycleRepeat() {
+    this.setRepeat(nextRepeat(this.modes.repeat));
+  }
+
+  setRate(rate: number) {
+    const clamped = Math.min(SPEED_MAX, Math.max(SPEED_MIN, rate));
+    if (this.commands) {
+      this.commands.setRate(clamped);
+    } else {
+      this.mirrorModes({ rate: clamped });
+    }
   }
 }

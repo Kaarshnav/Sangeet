@@ -78,3 +78,13 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-plays-songs-in-the-background-and-from-the-lock-screen-plan.md`
   summary: Full queue is loaded into the engine on every context change; commands run serially.
   evidence: Gap on context change and a 5,000-song queue cost; one slow load delays lock-screen commands. Measure on the device.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-controls-playback-from-now-playing-and-the-dock-card-plan.md`
+  summary: Setting the rate with nothing playing may start playback on some RNTP/SwiftAudioEx versions (INV-3), and restoreSpeed runs at start-up.
+  evidence: Review of applyRate/restoreSpeed; device check: launch paused with a saved 1.25x.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-controls-playback-from-now-playing-and-the-dock-card-plan.md`
+  summary: A reshuffle cancelled by a newer navigation leaves the engine's native auto-advance on a stale order; echoes after reorder are ignored only by a 500 ms window.
+  evidence: Implementer's remaining-risk note; settle on a device with rapid shuffle toggles.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-controls-playback-from-now-playing-and-the-dock-card-plan.md`
+  summary: Now Playing light covers need a stronger scrim for 4.5:1 text; wash colour is a path hash, not the cover's colour.
+  evidence: One fixed 0.45 black scrim gives roughly 3.4:1 on a white cover. Needs a native colour read.

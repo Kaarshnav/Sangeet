@@ -16,6 +16,8 @@ import {
   formatDuration,
   spokenDuration,
 } from '../../domain/services/songs';
+import type { NowPlayingStore } from '../../domain/services/NowPlayingStore';
+import { useProgress } from '../player/hooks';
 import { Cover } from '../songs/Cover';
 import { MIN_TOUCH, useTheme } from '../theme';
 import type { SegmentKey } from '../shell/tabs';
@@ -46,8 +48,10 @@ const CHIPS: { key: HomeChip; label: string }[] = [
 interface Props {
   /** The loaded song, or null. */
   current: LibrarySong | null;
-  /** Playback position; epic 4 supplies it, 0 until then. */
+  /** Playback position; overrides the one read from `progressFrom`. */
   positionMs?: number;
+  /** Where the Continue card reads the live position from. */
+  progressFrom?: NowPlayingStore;
   /** Recently played, newest first; epic 5 supplies it. Empty hides the carousel. */
   recent?: LibrarySong[];
   onOpenChip: (chip: HomeChip) => void;
@@ -85,7 +89,8 @@ const defaultNow = () => new Date();
 
 export function HomeTab({
   current,
-  positionMs = 0,
+  positionMs: positionProp,
+  progressFrom,
   recent = [],
   onOpenChip,
   favouritesEnabled = false,
@@ -95,6 +100,9 @@ export function HomeTab({
   active = true,
 }: Props) {
   const theme = useTheme();
+  // Only the visible Home tab follows the clock; hidden, it does not re-render each second.
+  const live = useProgress(active ? progressFrom : undefined);
+  const positionMs = positionProp ?? live.positionMs;
   const greeting = useGreeting(now, active);
   const { fontScale } = useWindowDimensions();
   const lines = fontScale > 1.3 ? 2 : 1;

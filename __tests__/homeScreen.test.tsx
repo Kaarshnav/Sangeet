@@ -132,7 +132,7 @@ describe('Home', () => {
     expect(host(tree, 'dock-card')).toHaveLength(1); // Dock unchanged.
   });
 
-  it('shows the empty card while nothing is loaded and does not crash tapping without a handler (E03-REQ-49)', async () => {
+  it('shows the empty card while nothing is loaded; the Continue card opens the player (E03-REQ-49)', async () => {
     const { tree, store } = await mount([song('a')]);
     const t = text(host(tree, 'nothing-playing')[0]);
     expect(t).toBe('Nothing playing yet|Pick a song to get started.');
@@ -140,10 +140,12 @@ describe('Home', () => {
     ReactTestRenderer.act(() => store.playFrom([song('a')], 'a.mp3'));
     expect(host(tree, 'nothing-playing')).toHaveLength(0);
     const card = host(tree, 'continue-card')[0];
-    expect(card.props.accessibilityState).toEqual({ disabled: true });
+    // Story 4.2: the card now opens Now Playing, without changing the queue.
+    expect(card.props.accessibilityState.disabled).toBe(false);
     const before = JSON.stringify(store.getState());
-    ReactTestRenderer.act(() => card.props.onPress?.());
+    press(tree, 'continue-card');
     expect(JSON.stringify(store.getState())).toBe(before);
+    expect(host(tree, 'now-playing')).toHaveLength(1);
     expect(host(tree, 'continue-card')).toHaveLength(1);
   });
 

@@ -82,6 +82,12 @@ export class FakePlayerEngine implements PlayerEngine {
     this.arrive();
   }
 
+  async reorder(tracks: EngineTrack[], currentId: string) {
+    this.calls.push('reorder');
+    this.tracks = tracks;
+    this.index = tracks.findIndex(t => t.id === currentId);
+  }
+
   async setRate(rate: number) {
     this.calls.push(`rate:${rate}`);
     if (this.rejects.has('rate')) {
@@ -97,7 +103,11 @@ export class FakePlayerEngine implements PlayerEngine {
 
   /** Simulates the current song reaching its end on its own. */
   finishTrack() {
-    if (this.index < this.tracks.length - 1) {
+    if (this.repeat === 'all' && this.index === this.tracks.length - 1) {
+      this.index = 0;
+      this.positionMs = 0;
+      this.arrive();
+    } else if (this.index < this.tracks.length - 1) {
       this.index += 1;
       this.positionMs = 0;
       this.arrive();

@@ -82,6 +82,11 @@ export interface PlayerEngine {
   pause(): Promise<void>;
   seekTo(positionMs: number): Promise<void>;
   skipTo(index: number, positionMs?: number): Promise<void>;
+  /**
+   * Puts the queue in a new order around the song with `currentId` without
+   * interrupting it (shuffle on and off, AD-3).
+   */
+  reorder(tracks: EngineTrack[], currentId: string): Promise<void>;
   /** Pitch is preserved (AD-4). */
   setRate(rate: number): Promise<void>;
   setRepeat(mode: RepeatMode): Promise<void>;

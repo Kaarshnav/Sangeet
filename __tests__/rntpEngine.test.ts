@@ -3,6 +3,7 @@ import type { EngineEvent } from '../src/domain/ports/PlayerEngine';
 type Handler = (payload: never) => void;
 const mockHandlers = new Map<string, Handler>();
 const mockCalls: string[] = [];
+let mockQueue: { id: string }[] = [];
 
 jest.mock('react-native-track-player', () => {
   const track = (name: string) =>
@@ -22,6 +23,9 @@ jest.mock('react-native-track-player', () => {
       seekTo: track('seekTo'),
       setRate: track('setRate'),
       setRepeatMode: track('setRepeatMode'),
+      remove: track('remove'),
+      add: track('add'),
+      getQueue: jest.fn(async () => mockQueue),
       getActiveTrackIndex: jest.fn(async () => 3),
       addEventListener: (event: string, handler: Handler) => {
         mockHandlers.set(event, handler);
@@ -130,6 +134,26 @@ describe('RntpPlayerEngine', () => {
       'setRepeatMode:2',
       'setRepeatMode:0',
     ]);
+  });
+
+  it('reorders around the playing song without touching it (shuffle, AD-3)', async () => {
+    const engine = new RntpPlayerEngine();
+    const t = (id: string) => ({ ...track, id });
+    // The mocked player says the active index is 3.
+    mockQueue = ['x', 'y', 'z', 'cur', 'w'].map(id => ({ id }));
+    await engine.reorder([t('a'), t('cur'), t('b'), t('c')], 'cur');
+    expect(mockCalls.find(c => c.startsWith('remove'))).toBe(
+      'remove:[0,1,2,4]',
+    );
+    const adds = mockCalls.filter(c => c.startsWith('add'));
+    expect(adds).toHaveLength(2);
+    expect(adds[0]).toMatch(/^add:\[.*"id":"a".*\],0$/);
+    expect(adds[1]).toMatch(/"id":"b".*"id":"c"/);
+    expect(adds[1]).not.toMatch(/,\d+$/);
+    expect(mockCalls.some(c => c.startsWith('reset'))).toBe(false);
+    // The playing song changed meanwhile: it refuses, so the service can reload.
+    mockQueue = ['x', 'y', 'z', 'other', 'w'].map(id => ({ id }));
+    await expect(engine.reorder([t('cur')], 'cur')).rejects.toThrow();
   });
 
   it('an empty list clears the player without playing', async () => {

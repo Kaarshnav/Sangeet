@@ -1,8 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LibrarySong } from '../../domain/ports/LibraryStore';
+import type { NowPlayingStore } from '../../domain/services/NowPlayingStore';
 import { displayArtist, displayTitle } from '../../domain/services/songs';
 import { MIN_TOUCH, useTheme } from '../theme';
 import { Cover } from '../songs/Cover';
+import { useJumpCue, useProgress } from '../player/hooks';
+import { JumpButton, type JumpDirection } from '../player/JumpButton';
 import { TABS, type TabKey } from './tabs';
 
 interface Props {
@@ -15,6 +18,37 @@ interface Props {
   compact: boolean;
   onTogglePlay: () => void;
   onNext: () => void;
+  /** Tap on the card opens Now Playing (E04-REQ-25). */
+  onOpen?: () => void;
+  /** Long press on Next: one 30 s jump forward (E04-REQ-37). */
+  onJumpForward?: () => boolean | void;
+  onJumpBack?: () => boolean | void;
+  /** Where the thin progress line gets its position. */
+  store?: NowPlayingStore;
+}
+
+/** Thin line under the card; its own component so only it re-renders each second. */
+function CardProgress({ store }: { store?: NowPlayingStore }) {
+  const theme = useTheme();
+  const { positionMs, durationMs } = useProgress(store);
+  const fraction =
+    durationMs > 0 ? Math.min(1, Math.max(0, positionMs / durationMs)) : 0;
+  return (
+    <View
+      testID="dock-progress"
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+      style={[styles.progress, { backgroundColor: theme.hairline }]}
+    >
+      <View
+        testID="dock-progress-fill"
+        style={[
+          styles.progressFill,
+          { backgroundColor: theme.primary, width: `${fraction * 100}%` },
+        ]}
+      />
+    </View>
+  );
 }
 
 /** Floating dock: now-playing card (placeholder behaviour until epic 4) above the tabs. */
@@ -26,8 +60,20 @@ export function Dock({
   compact,
   onTogglePlay,
   onNext,
+  onOpen,
+  onJumpForward,
+  onJumpBack,
+  store,
 }: Props) {
   const theme = useTheme();
+  const { cue, show } = useJumpCue();
+  // The cue shows only when the position moved (not on a song change or at 0:00).
+  const jump = (d: JumpDirection) => {
+    const moved = d === 'forward' ? onJumpForward?.() : onJumpBack?.();
+    if (moved === true) {
+      show(d === 'forward' ? '+30s' : '-30s');
+    }
+  };
   return (
     <View
       testID="dock"
@@ -43,11 +89,14 @@ export function Dock({
           accessible={false}
           style={[styles.card, { backgroundColor: theme.dockCard }]}
         >
-          <View
-            accessible
+          <Pressable
+            testID="dock-open"
+            accessibilityRole="button"
             accessibilityLabel={`Now playing: ${displayTitle(
               song,
             )}, ${displayArtist(song)}`}
+            accessibilityHint="Opens Now Playing"
+            onPress={onOpen}
             style={styles.info}
           >
             <Cover artPath={song.artPath} size={40} />
@@ -65,7 +114,16 @@ export function Dock({
                 {displayArtist(song)}
               </Text>
             </View>
-          </View>
+            {cue ? (
+              <Text
+                testID="dock-cue"
+                accessibilityElementsHidden
+                style={[styles.cue, { color: theme.primary }]}
+              >
+                {cue}
+              </Text>
+            ) : null}
+          </Pressable>
           <Pressable
             testID="dock-play"
             accessibilityRole="button"
@@ -77,18 +135,17 @@ export function Dock({
               {playing ? '❚❚' : '▶'}
             </Text>
           </Pressable>
-          <Pressable
+          <JumpButton
             testID="dock-next"
-            accessibilityRole="button"
-            accessibilityLabel="Next"
+            label="Next"
+            direction="forward"
             onPress={onNext}
+            onJump={jump}
             style={styles.control}
           >
             <Text style={[styles.glyph, { color: theme.ink }]}>▶▶</Text>
-          </Pressable>
-          <View
-            style={[styles.progress, { backgroundColor: theme.hairline }]}
-          />
+          </JumpButton>
+          <CardProgress store={store} />
         </View>
       ) : null}
       <View accessibilityRole="tablist" style={styles.tabs}>
@@ -157,6 +214,8 @@ const styles = StyleSheet.create({
   },
   glyph: { fontSize: 18 },
   progress: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 },
+  progressFill: { height: 2 },
+  cue: { fontSize: 15, fontWeight: '700' },
   tabs: { flexDirection: 'row', gap: 4 },
   tab: {
     flex: 1,

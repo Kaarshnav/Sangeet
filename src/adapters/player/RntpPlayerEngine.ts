@@ -283,6 +283,29 @@ export class RntpPlayerEngine implements PlayerEngine {
     await TrackPlayer.skip(index, positionMs ? positionMs / 1000 : undefined);
   }
 
+  async reorder(tracks: EngineTrack[], currentId: string) {
+    await this.ensureReady();
+    const at = tracks.findIndex(t => t.id === currentId);
+    const active = await TrackPlayer.getActiveTrackIndex();
+    const queue = await TrackPlayer.getQueue();
+    if (at < 0 || active === undefined || queue[active]?.id !== currentId) {
+      throw new Error('the active song changed');
+    }
+    // Keep the playing song untouched: drop the others, then add around it.
+    const others = queue.map((_, i) => i).filter(i => i !== active);
+    if (others.length > 0) {
+      await TrackPlayer.remove(others);
+    }
+    if (at > 0) {
+      await TrackPlayer.add(tracks.slice(0, at).map(toRntp), 0);
+    }
+    if (at < tracks.length - 1) {
+      await TrackPlayer.add(tracks.slice(at + 1).map(toRntp));
+    }
+    this.queueIds = tracks.map(t => t.id);
+    this.activeIndex = at;
+  }
+
   async setRate(rate: number) {
     await this.ensureReady();
     await TrackPlayer.setRate(rate);

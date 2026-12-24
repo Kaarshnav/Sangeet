@@ -43,6 +43,7 @@ export async function createAppServices(): Promise<AppServices> {
     store: nowPlaying,
     files,
     documentsDir: () => files.documentsPath(),
+    settings: store,
   });
   return {
     store,

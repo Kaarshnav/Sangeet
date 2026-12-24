@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { LibrarySong } from '../../domain/ports/LibraryStore';
 import type { NowPlayingStore } from '../../domain/services/NowPlayingStore';
+import type { PlaybackNotice } from '../../domain/services/playbackSignals';
 import type { ScanState } from '../../domain/services/ScanService';
 import { buildLibraryIndex } from '../../domain/services/browse';
 import { cleanRecent } from '../../domain/services/home';
@@ -16,6 +17,7 @@ import { SearchScreen } from '../search/SearchScreen';
 import { SongsScreen } from '../songs/SongsScreen';
 import { useNowPlaying } from '../songs/useNowPlaying';
 import { useTheme } from '../theme';
+import { NowPlayingScreen } from '../player/NowPlayingScreen';
 import { Dock } from './Dock';
 import { LibrarySegments } from './LibrarySegments';
 import { TopBar } from './TopBar';
@@ -33,6 +35,8 @@ interface Props {
   nowPlaying: NowPlayingStore;
   onRescan: () => void;
   onOpenFiles: () => void;
+  /** Playback messages; shown at the top of the player too, which covers the app's own toast. */
+  notice?: PlaybackNotice;
   /** Extension points for later epics; absent means hidden or inert on Home. */
   home?: {
     recent?: LibrarySong[];
@@ -64,6 +68,7 @@ export function AppShell({
   nowPlaying,
   onRescan,
   onOpenFiles,
+  notice,
   home,
 }: Props) {
   const theme = useTheme();
@@ -78,6 +83,11 @@ export function AppShell({
     setVisited(v => (v.includes(k) ? v : [...v, k]));
   };
   const [stack, setStack] = useState<BrowseRoute[]>([]);
+  const [playerOpen, setPlayerOpen] = useState(false);
+  const openPlayer = () => {
+    setPlayerOpen(true);
+    home?.onOpenNowPlaying?.();
+  };
   const index = useMemo(() => buildLibraryIndex(songs), [songs]);
   const open = (r: BrowseRoute) => {
     setStack(st => [...st, r]);
@@ -166,12 +176,13 @@ export function AppShell({
           <HomeTab
             current={current}
             positionMs={home?.positionMs}
+            progressFrom={nowPlaying}
             recent={recent}
             active={tab === 'home'}
             favouritesEnabled={!!home?.onOpenFavourites}
             now={home?.now}
             onOpenChip={openChip}
-            onOpenNowPlaying={home?.onOpenNowPlaying}
+            onOpenNowPlaying={openPlayer}
             onPlayRecent={(list, id) => nowPlaying.playFrom(list, id)}
           />
         </View>
@@ -248,6 +259,21 @@ export function AppShell({
         compact={width > height}
         onTogglePlay={() => nowPlaying.togglePlaying()}
         onNext={() => nowPlaying.next()}
+        onOpen={openPlayer}
+        onJumpForward={() => nowPlaying.jumpForward()}
+        onJumpBack={() => nowPlaying.jumpBack()}
+        store={nowPlaying}
+      />
+      <NowPlayingScreen
+        visible={playerOpen}
+        store={nowPlaying}
+        song={current}
+        notice={notice}
+        onCollapse={() => setPlayerOpen(false)}
+        onBrowse={() => {
+          setPlayerOpen(false);
+          setTab('library');
+        }}
       />
     </View>
   );
