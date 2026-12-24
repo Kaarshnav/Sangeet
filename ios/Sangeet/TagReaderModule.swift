@@ -75,6 +75,112 @@ final class TagReaderModule: NSObject {
     }
   }
 
+  /// Resolves a relative folder or file path inside Documents, or nil when it
+  /// would escape it. An empty path is the Documents folder itself.
+  private func documentsURL(relativePath: String) -> URL? {
+    let components = relativePath.split(separator: "/", omittingEmptySubsequences: false)
+    guard !relativePath.hasPrefix("/"), !components.contains("..") else { return nil }
+    return relativePath.isEmpty ? documentsURL : documentsURL.appendingPathComponent(relativePath)
+  }
+
+  /// One folder level of Documents for the scan service (E02-REQ-05, 06, 15).
+  /// Hidden names are included so the scan can apply its own rule. Symbolic
+  /// links report the kind and identity (device:inode) of their target, so a
+  /// link back to a parent folder is seen as the same folder. A file that lives
+  /// in iCloud and is not on the device is flagged `notDownloaded` (INV-4).
+  @objc(listDirectory:resolver:rejecter:)
+  func listDirectory(
+    _ relativePath: String,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    DispatchQueue.global(qos: .userInitiated).async {
+      guard let folder = self.documentsURL(relativePath: relativePath) else {
+        reject("UnplayableFile", "Path is outside Documents: \(relativePath)", nil)
+        return
+      }
+      var folderStat = stat()
+      guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path),
+        stat(folder.path, &folderStat) == 0
+      else {
+        reject("ListFailed", "Folder could not be listed: \(relativePath)", nil)
+        return
+      }
+      var entries: [[String: Any]] = []
+      for rawName in names {
+        // iCloud leaves ".Song.mp3.icloud" where the file is not downloaded;
+        // report it under its real name as not downloaded (INV-4, E02-REQ-15).
+        var name = rawName
+        var placeholder = false
+        if rawName.hasPrefix("."), rawName.hasSuffix(".icloud"), rawName.count > 8 {
+          name = String(rawName.dropFirst().dropLast(7))
+          placeholder = true
+        }
+        let url = folder.appendingPathComponent(rawName)
+        var info = stat()
+        if stat(url.path, &info) != 0 {
+          let statError = errno
+          // A broken link or a file removed just now is fine to skip. Any other
+          // failure means the folder is not reliably readable: reject it so the
+          // scan keeps its songs instead of treating them as deleted (INV-5).
+          var linkInfo = stat()
+          if lstat(url.path, &linkInfo) == 0, (linkInfo.st_mode & S_IFMT) == S_IFLNK { continue }
+          if statError == ENOENT { continue }
+          reject("ListFailed", "Folder could not be read: \(relativePath)", nil)
+          return
+        }
+        let kind: String
+        switch info.st_mode & S_IFMT {
+        case S_IFDIR: kind = "dir"
+        case S_IFREG: kind = "file"
+        default: kind = "other"
+        }
+        var notDownloaded = placeholder
+        if !placeholder, kind == "file", Self.audioExtensions.contains(url.pathExtension.lowercased()),
+          let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]),
+          values.isUbiquitousItem == true,
+          values.ubiquitousItemDownloadingStatus == URLUbiquitousItemDownloadingStatus.notDownloaded
+        {
+          // Only "not downloaded" is unavailable; "downloaded" and "current" are local.
+          notDownloaded = true
+        }
+        entries.append([
+          "name": name.precomposedStringWithCanonicalMapping,
+          "kind": kind,
+          "sizeBytes": Int(info.st_size),
+          "mtimeMs": Int(info.st_mtimespec.tv_sec) * 1000 + Int(info.st_mtimespec.tv_nsec) / 1_000_000,
+          "id": "\(info.st_dev):\(info.st_ino)",
+          "notDownloaded": notDownloaded,
+        ])
+      }
+      resolve(["id": "\(folderStat.st_dev):\(folderStat.st_ino)", "entries": entries])
+    }
+  }
+
+  /// Size and modified date of one file, or null when it is gone (E02-REQ-07).
+  @objc(statFile:resolver:rejecter:)
+  func statFile(
+    _ relativePath: String,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    DispatchQueue.global(qos: .userInitiated).async {
+      guard let url = self.documentsURL(relativePath: relativePath), !relativePath.isEmpty else {
+        reject("UnplayableFile", "Path is outside Documents: \(relativePath)", nil)
+        return
+      }
+      var info = stat()
+      guard stat(url.path, &info) == 0 else {
+        resolve(NSNull())
+        return
+      }
+      resolve([
+        "sizeBytes": Int(info.st_size),
+        "mtimeMs": Int(info.st_mtimespec.tv_sec) * 1000 + Int(info.st_mtimespec.tv_nsec) / 1_000_000,
+      ])
+    }
+  }
+
   @objc(readTags:resolver:rejecter:)
   func readTags(
     _ relativePath: String,

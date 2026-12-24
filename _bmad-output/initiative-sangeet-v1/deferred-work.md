@@ -20,3 +20,13 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-foundation-spikes/tickets/story-developer-hardens-the-tag-reader-before-real-libraries-are-scanned-plan.md`
   summary: `foldTrackKey` uses toLowerCase, so final sigma and ß/SS are not folded like APFS.
   evidence: Review reading of `src/domain/paths.ts`; rare in real file names.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-copies-songs-in-and-sees-them-appear-plan.md`
+  summary: Songs under a folder reached through a symlink get track ids that depend on directory listing order.
+  evidence: Review of walk() inode dedupe; a changed order reads as removed plus added and drops favourites and recents. Unverified on a device.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-copies-songs-in-and-sees-them-appear-plan.md`
+  summary: Stale in-flight crash marks after a database error can quarantine files until the app restarts.
+  evidence: Review of readAll mark/clear order; settle by forcing a markInFlight failure in a test.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-copies-songs-in-and-sees-them-appear-plan.md`
+  summary: Every scan chunk reloads the whole song list.
+  evidence: About 250 full reloads at 1,000 files; measure in the device 1,000-file run before optimising.

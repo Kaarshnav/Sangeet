@@ -6,11 +6,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AppRoot } from '../ui/AppRoot';
 import { DbSpike } from './DbSpike';
 import { PlaybackSpike } from './PlaybackSpike';
 import { ScanSpike } from './ScanSpike';
 
 const TABS = {
+  App: AppRoot,
   Playback: PlaybackSpike,
   'Tags and scan': ScanSpike,
   Database: DbSpike,
@@ -20,7 +22,7 @@ type TabName = keyof typeof TABS;
 
 /** Debug-only spike entry. Not imported in Release builds (see App.tsx). */
 export function SpikeApp() {
-  const [tab, setTab] = useState<TabName>('Playback');
+  const [tab, setTab] = useState<TabName>('App');
   const Screen = TABS[tab];
   return (
     <SafeAreaView style={styles.flex}>

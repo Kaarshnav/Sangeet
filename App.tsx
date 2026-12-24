@@ -1,35 +1,27 @@
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppRoot } from './src/ui/AppRoot';
 
 /**
- * Epic 1 has no finished screens (epic 3). Debug builds open the spike
- * harness; Release builds show a plain placeholder and, because `__DEV__` is
- * a build-time constant, the spike modules are dropped from the bundle.
+ * Release builds open the real app. Debug builds open the spike harness, whose
+ * first tab is the real app; because `__DEV__` is a build-time constant, the
+ * spike modules are dropped from the Release bundle.
  */
 function Root() {
   if (__DEV__) {
     const { SpikeApp } = require('./src/spikes/SpikeApp');
     return <SpikeApp />;
   }
-  return (
-    <View style={styles.center}>
-      <Text style={styles.title}>Sangeet</Text>
-    </View>
-  );
+  return <AppRoot />;
 }
 
 function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="default" />
       <Root />
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 34, fontWeight: '700', color: '#1C1B1F' },
-});
 
 export default App;

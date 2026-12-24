@@ -22,6 +22,22 @@ async function tableNames(db: NodeSqliteDriver): Promise<string[]> {
   return rows.map(r => String(r.name));
 }
 
+describe('migration 0003 scan guard (INV-5)', () => {
+  it('upgrades a version 2 database and adds the guard tables', async () => {
+    const db = new NodeSqliteDriver();
+    await runMigrations(db, MIGRATIONS.slice(0, 2));
+    await db.execute(
+      "INSERT INTO tracks (track_id, track_key, title) VALUES ('a.mp3', 'a.mp3', 'A')",
+    );
+    expect(await runMigrations(db)).toEqual({ fromVersion: 2, toVersion: 3 });
+    const names = await tableNames(db);
+    expect(names).toEqual(
+      expect.arrayContaining(['scan_inflight', 'scan_quarantine']),
+    );
+    expect(await db.execute('SELECT track_id FROM tracks')).toHaveLength(1);
+  });
+});
+
 describe('migrations (NFR-06, AD-9)', () => {
   it('creates the initial schema and sets user_version', async () => {
     const db = new NodeSqliteDriver();

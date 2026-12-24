@@ -11,6 +11,10 @@ jest.mock('../src/spikes/SpikeApp', () => {
   return { SpikeApp: () => <Text>spikes</Text> };
 });
 
+jest.mock('../src/app/services', () => ({
+  createAppServices: () => new Promise(() => {}),
+}));
+
 test('renders the debug spike entry', async () => {
   await ReactTestRenderer.act(() => {
     ReactTestRenderer.create(<App />);

@@ -1,6 +1,7 @@
 import { NativeModules } from 'react-native';
 import { AppError, FileMissing, UnplayableFile } from '../../domain/errors';
 import { normalizeRelativePath } from '../../domain/paths';
+import { parseTrackNumber } from '../../domain/tags';
 import type { TagData, TagReader } from '../../domain/ports/TagReader';
 
 interface NativeTagResult {
@@ -9,8 +10,8 @@ interface NativeTagResult {
   albumArtist?: string;
   album?: string;
   genre?: string;
-  trackNo?: number;
-  discNo?: number;
+  trackNo?: number | string;
+  discNo?: number | string;
   durationMs: number;
   tagDurationMs?: number;
   artPath?: string;
@@ -54,8 +55,8 @@ export class NativeTagReader implements TagReader {
         artist: r.artist ?? null,
         albumArtist: r.albumArtist ?? null,
         album: r.album ?? null,
-        trackNo: r.trackNo ?? null,
-        discNo: r.discNo ?? null,
+        trackNo: parseTrackNumber(r.trackNo),
+        discNo: parseTrackNumber(r.discNo),
         genre: r.genre ?? null,
         durationMs: Number.isFinite(r.durationMs)
           ? Math.round(r.durationMs)

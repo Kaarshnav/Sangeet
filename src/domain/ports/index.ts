@@ -1,3 +1,5 @@
+export type * from './FileSystem';
+export type * from './LibraryStore';
 export type * from './Repositories';
 export type * from './SqlDriver';
 export type * from './TagReader';

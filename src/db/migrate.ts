@@ -3,6 +3,7 @@ import type { MigrationResult } from '../domain/ports/Repositories';
 import type { SqlDriver, SqlExecutor } from '../domain/ports/SqlDriver';
 import { migration0001 } from './migrations/0001_init';
 import { migration0002 } from './migrations/0002_track_key';
+import { migration0003 } from './migrations/0003_scan_guard';
 
 export interface Migration {
   /** Consecutive integers starting at 1; also the PRAGMA user_version. */
@@ -11,7 +12,11 @@ export interface Migration {
   up(tx: SqlExecutor): Promise<void>;
 }
 
-export const MIGRATIONS: Migration[] = [migration0001, migration0002];
+export const MIGRATIONS: Migration[] = [
+  migration0001,
+  migration0002,
+  migration0003,
+];
 
 export async function readVersion(db: SqlExecutor): Promise<number> {
   const rows = await db.execute('PRAGMA user_version');
