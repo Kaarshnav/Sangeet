@@ -6,6 +6,8 @@
 import { spawnSync } from 'node:child_process';
 import {
   mkdirSync,
+  readFileSync,
+  appendFileSync,
   writeFileSync,
   copyFileSync,
   statSync,
@@ -114,6 +116,71 @@ function main() {
   const first = join(out, plan[0].folder, plan[0].name);
   copyFileSync(first, join(edge, `duplicate-of-${plan[0].name}`));
 
+  // Tag variants for the S0.4 tag table: ID3v1 only, ID3v2.4, Latin-1 and
+  // UTF-16 text, and a tag duration that disagrees with the audio.
+  const tagsDir = join(out, 'Tags');
+  mkdirSync(tagsDir, { recursive: true });
+  const variant = (name, tags, codecArgs, extra = []) => {
+    const meta = Object.entries(tags).flatMap(([k, v]) => [
+      '-metadata',
+      `${k}=${v}`,
+    ]);
+    must(
+      ffmpeg([
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=frequency=523:duration=10',
+        ...codecArgs,
+        ...meta,
+        ...extra,
+        join(tagsDir, name),
+      ]),
+      name,
+    );
+  };
+  const mp3 = ['-c:a', 'libmp3lame', '-b:a', '128k'];
+  // ffmpeg does not write ID3v1, so append the 128-byte tag by hand.
+  variant('id3v1-only.mp3', {}, mp3, ['-id3v2_version', '0']);
+  const v1 = Buffer.alloc(128);
+  v1.write('TAG', 0, 'latin1');
+  v1.write('Id3v1 title', 3, 'latin1');
+  v1.write('Old Artist', 33, 'latin1');
+  v1.write('Old Album', 63, 'latin1');
+  v1.write('1999', 93, 'latin1');
+  appendFileSync(join(tagsDir, 'id3v1-only.mp3'), v1);
+  variant(
+    'id3v2-4.mp3',
+    {
+      title: 'Id3v24 title',
+      artist: 'New Artist',
+      album: 'New Album',
+      album_artist: 'New Album Artist',
+      track: '3/12',
+      disc: '1/2',
+    },
+    mp3,
+    ['-id3v2_version', '4'],
+  );
+  variant(
+    'latin1-text.mp3',
+    { title: 'Café Ünïcode', artist: 'Zoë', album: 'Ärger' },
+    mp3,
+    ['-id3v2_version', '3'],
+  );
+  variant(
+    'utf16-text.mp3',
+    { title: '日本語のタイトル', artist: 'Артист', album: 'Ελληνικά' },
+    mp3,
+    ['-id3v2_version', '3'],
+  );
+  variant(
+    'duration-mismatch.mp3',
+    { title: 'Tag says 99 minutes', TLEN: '5940000' },
+    mp3,
+    ['-id3v2_version', '3'],
+  );
+
   // 10 MB embedded picture (noise does not compress), plus a corrupt picture.
   const bigArt = join(edge, 'art-10mb.png');
   must(
@@ -128,11 +195,22 @@ function main() {
     ]),
     'big art',
   );
+  // Corrupt picture: ffmpeg refuses to embed random bytes, so embed a valid
+  // small JPEG and damage its body inside the finished audio file below.
   const badArt = join(edge, 'art-corrupt.jpg');
-  writeFileSync(
-    badArt,
-    Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), randomBytes(2000)]),
+  must(
+    ffmpeg([
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=s=128x128',
+      '-frames:v',
+      '1',
+      badArt,
+    ]),
+    'corrupt art source',
   );
+  const badArtBytes = readFileSync(badArt);
   const skippedEdge = [];
   for (const ext of FORMATS) {
     for (const [label, art] of [
@@ -165,6 +243,18 @@ function main() {
         `title=${label}`,
         target,
       ]);
+      if (r.status === 0 && label === 'corruptart') {
+        const file = readFileSync(target);
+        const at = file.indexOf(badArtBytes);
+        if (at < 0) {
+          skippedEdge.push(target);
+        } else {
+          const from = at + 40;
+          const to = at + badArtBytes.length - 40;
+          randomBytes(to - from).copy(file, from);
+          writeFileSync(target, file);
+        }
+      }
       if (r.status !== 0) {
         skippedEdge.push(target);
         console.warn(`Skipped ${target}: ${r.stderr.trim()}`);

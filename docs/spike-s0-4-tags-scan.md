@@ -11,7 +11,7 @@
 
 ## Test set
 
-Generate the set with `node scripts/generate-test-set.mjs --out <dir>` (needs ffmpeg; see README). It gives 1,000 files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate). Copy it into Documents. The generator covers MP3 (ID3v2.3), M4A (MP4 atoms) and FLAC (Vorbis comments), a 10 MB embedded picture, a corrupt picture, a zero-byte file, a truncated file and duplicate content in two folders. It does not produce ID3v1, ID3v2.4, Latin-1 or UTF-16 tag variants, or a file whose tag duration disagrees with the audio; add a few such files by hand from real music before the run and note them in the tag table.
+Generate the set with `node scripts/generate-test-set.mjs --out <dir>` (needs ffmpeg; see README). It gives 1,000 files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate). Copy it into Documents. The generator covers MP3 (ID3v2.3), M4A (MP4 atoms) and FLAC (Vorbis comments), a 10 MB embedded picture, a corrupt picture (a valid JPEG with its body overwritten), a zero-byte file, a truncated file and duplicate content in two folders. Its `Tags` folder adds an ID3v1-only file, an ID3v2.4 file, Latin-1 text, UTF-16 text and a file whose tag duration (99 minutes) disagrees with the audio (10 seconds). Note each in the tag table.
 
 ## Scan timing and memory (1,000 files)
 

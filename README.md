@@ -97,7 +97,7 @@ The 1,000-file set needs `ffmpeg` (macOS: `brew install ffmpeg`); the script sto
 node scripts/generate-test-set.mjs --out <dir>
 ```
 
-It writes 1,000 mixed MP3/M4A/FLAC files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate). Copy the contents into the Sangeet folder in Files. The Tags and scan tab then runs a cold and a warm art scan; the Playback tab shows the pitch algorithm in use.
+It writes 1,000 mixed MP3/M4A/FLAC files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate), plus a `Tags` folder of tag variants (ID3v1, ID3v2.4, Latin-1, UTF-16, duration mismatch). Copy the contents into the Sangeet folder in Files. The Tags and scan tab then runs a cold and a warm art scan; the Playback tab shows the pitch algorithm in use.
 
 #### Generate the fuzz set
 
