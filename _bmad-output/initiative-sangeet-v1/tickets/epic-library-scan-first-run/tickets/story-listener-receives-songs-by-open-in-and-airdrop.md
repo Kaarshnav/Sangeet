@@ -3,7 +3,7 @@ id: 2
 type: story
 title: "Listener receives songs by Open in and AirDrop"
 parent: epic-library-scan-first-run
-covers: [E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34, E02-REQ-35, E02-REQ-36, E02-REQ-37, E02-REQ-38, E02-REQ-39, E02-REQ-40, E02-REQ-41, E02-REQ-42, E02-REQ-43, E02-REQ-44]
+covers: [E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34, E02-REQ-35, E02-REQ-36, E02-REQ-37, E02-REQ-38, E02-REQ-39, E02-REQ-40, E02-REQ-41, E02-REQ-42, E02-REQ-43, E02-REQ-44, E02-REQ-45, E02-REQ-46]
 okrs: []
 invariants: [INV-1, INV-2, INV-6, INV-9]
 context: [_bmad-output/ux/pickers-and-import/EXPERIENCE.md, _bmad-output/sangeet-v1-docs/05-story-edge-cases.md, _bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md]
@@ -37,6 +37,8 @@ A listener sends songs to Sangeet from another app or by AirDrop, answers an imp
 - **E02-REQ-42 — Cold start import:** WHEN Open in starts Sangeet, Sangeet shall import the files and then show the library, not the player.
 - **E02-REQ-43 — Protected locations:** WHEN a file sits in a protected location, Sangeet shall start and stop security-scoped access around the copy.
 - **E02-REQ-44 — Import accessibility:** The import sheet shall keep VoiceOver focus inside it, grow with Dynamic Type and keep 44pt buttons.
+- **E02-REQ-45 — Never deletes music:** Sangeet shall not delete or overwrite any file in the Sangeet folder, except a partial copy it made or a file the listener chose to Replace.
+- **E02-REQ-46 — Safe defaults:** The duplicate sheet shall preselect Keep both and leave "Do this for all N duplicates" unticked.
 
 ## Invariants & Boundaries
 
@@ -56,6 +58,7 @@ A listener sends songs to Sangeet from another app or by AirDrop, answers an imp
 | E02-REQ-42 | Cold start via Open in | Library shown after import | Device check |
 | E02-REQ-43 | File in a protected location | Copied; access stopped after | Device check |
 | E02-REQ-44 | VoiceOver, large text | Focus stays in sheet; buttons 44pt | Manual check
+| E02-REQ-45, 46 | Open the duplicate sheet; run Rescan with a file deleted in Files; storage-full copy | Keep both preselected, tick-all off; no file deleted by Sangeet; only the partial copy removed | Component test, unit test |
 
 Verify: AirDrop three songs and one .ogg to a device with Sangeet closed, answer the sheet, then AirDrop a song with an existing name and choose Keep both; the library shows the new songs and the duplicate gets a number suffix.
 
@@ -72,3 +75,4 @@ Verify: AirDrop three songs and one .ogg to a device with Sangeet closed, answer
 
 - Decision: Keep both is the recommended default (UX contract).
 - Open question: security-scoped access behaviour is verified on device.
+- Decision (2026-12-24): user does not want music files deleted by default. Sangeet never deletes or overwrites files in the Sangeet folder on its own; Replace stays an explicit, non-default choice (E02-REQ-45, E02-REQ-46). Rescan only removes library rows, never files.

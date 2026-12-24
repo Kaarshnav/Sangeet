@@ -83,13 +83,15 @@ Open in and AirDrop
 - **E02-REQ-42 — Cold start import:** WHEN Open in starts Sangeet, Sangeet shall import the files and then show the library, not the player.
 - **E02-REQ-43 — Protected locations:** WHEN a file sits in a protected location, Sangeet shall start and stop security-scoped access around the copy.
 - **E02-REQ-44 — Import accessibility:** The import sheet shall keep VoiceOver focus inside it, grow with Dynamic Type and keep 44pt buttons.
+- **E02-REQ-45 — Never deletes music:** Sangeet shall not delete or overwrite any file in the Sangeet folder, except a partial copy it made or a file the listener chose to Replace.
+- **E02-REQ-46 — Safe defaults:** The duplicate sheet shall preselect Keep both and leave "Do this for all N duplicates" unticked.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | Copy songs in, see them appear, empty state, removed and renamed files | E02-REQ-01 to E02-REQ-28 | INV-1, INV-2, INV-4, INV-5, INV-6, INV-9 | OKR-1 |
-| **S2** | Receive songs by Open in and AirDrop | E02-REQ-29 to E02-REQ-44 | INV-1, INV-2, INV-6, INV-9 | — |
+| **S2** | Receive songs by Open in and AirDrop | E02-REQ-29 to E02-REQ-46 | INV-1, INV-2, INV-6, INV-9 | — |
 
 ## Done when
 
@@ -121,3 +123,4 @@ Open in and AirDrop
 - Assumption: Keep both is the default choice in the duplicate sheet (UX contract).
 - Assumption: OKR-1 (a new user copies 100 MP3s and plays one within 2 minutes) is measured by the first-run test in the release epic; E02-REQ-28 only makes sure the songs appear.
 - Open question: whether iOS opens Files at the Sangeet folder is verified in the build; the fallback note covers failure (owner: builder, device check).
+- Decision (2026-12-24): user does not want music files deleted by default. Sangeet never deletes or overwrites files in the Sangeet folder on its own; Replace stays an explicit, non-default choice (E02-REQ-45, E02-REQ-46). Rescan only removes library rows, never files.
