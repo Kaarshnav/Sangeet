@@ -309,6 +309,9 @@ export class ScanService {
         if (entry.name.startsWith('.')) {
           continue; // Hidden, ".DS_Store" and "._song.mp3" included (REQ-05).
         }
+        if (path === '' && entry.kind === 'dir' && entry.name === 'Inbox') {
+          continue; // iOS puts received files here until the import sheet is answered.
+        }
         let id: string;
         try {
           id = normalizeRelativePath(

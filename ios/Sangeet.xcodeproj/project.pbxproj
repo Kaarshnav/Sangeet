@@ -14,6 +14,8 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		A1B2C3D4E5F60718293A4B5C /* IncomingFilesModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* IncomingFilesModule.swift */; };
+		A1B2C3D4E5F60718293A4B5E /* IncomingFilesModule.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* IncomingFilesModule.m */; };
 		918B1C18B529D42D201F62F9 /* TagReaderModule.m in Sources */ = {isa = PBXBuildFile; fileRef = CB5DF3C3A07CFF71CFDCE064 /* TagReaderModule.m */; };
 		CBB97EB7A7F4853236F45CE4 /* TagReaderModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA9963878A386295A2BF5D8 /* TagReaderModule.swift */; };
 /* End PBXBuildFile section */
@@ -25,6 +27,8 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = Sangeet/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		22434A5CCDB7AE4CE31C0716 /* TagLibWrapper.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = Sangeet/TagLibWrapper.h; sourceTree = "<group>"; };
 		2325E7C00270E93ACD520B62 /* Sangeet-Bridging-Header.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "Sangeet/Sangeet-Bridging-Header.h"; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* IncomingFilesModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sangeet/IncomingFilesModule.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5F /* IncomingFilesModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = Sangeet/IncomingFilesModule.m; sourceTree = "<group>"; };
 		2DA9963878A386295A2BF5D8 /* TagReaderModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Sangeet/TagReaderModule.swift; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-Sangeet.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Sangeet.debug.xcconfig"; path = "Target Support Files/Pods-Sangeet/Pods-Sangeet.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-Sangeet.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Sangeet.release.xcconfig"; path = "Target Support Files/Pods-Sangeet/Pods-Sangeet.release.xcconfig"; sourceTree = "<group>"; };
@@ -60,6 +64,8 @@
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				2DA9963878A386295A2BF5D8 /* TagReaderModule.swift */,
 				CB5DF3C3A07CFF71CFDCE064 /* TagReaderModule.m */,
+				A1B2C3D4E5F60718293A4B5D /* IncomingFilesModule.swift */,
+				A1B2C3D4E5F60718293A4B5F /* IncomingFilesModule.m */,
 				9BFD6F6B5D6F31441E02DBEE /* TagLibWrapper.mm */,
 				22434A5CCDB7AE4CE31C0716 /* TagLibWrapper.h */,
 				2325E7C00270E93ACD520B62 /* Sangeet-Bridging-Header.h */,
@@ -266,6 +272,8 @@
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
 				CBB97EB7A7F4853236F45CE4 /* TagReaderModule.swift in Sources */,
 				918B1C18B529D42D201F62F9 /* TagReaderModule.m in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* IncomingFilesModule.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5E /* IncomingFilesModule.m in Sources */,
 				3D224063AFAABFDE648132A9 /* TagLibWrapper.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

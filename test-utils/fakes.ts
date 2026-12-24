@@ -1,4 +1,9 @@
-import { UnplayableFile } from '../src/domain/errors';
+import { StorageFull, UnplayableFile } from '../src/domain/errors';
+import type {
+  ImportStorage,
+  IncomingFile,
+  IncomingFilesSource,
+} from '../src/domain/ports/ImportStorage';
 import type {
   DirEntry,
   DirListing,
@@ -165,5 +170,84 @@ export class FakeTagReader implements TagReader {
 
   damage(trackId: string) {
     this.tags.set(trackId, new UnplayableFile(trackId));
+  }
+}
+
+/** Import storage over a FakeFileSystem; records access and can fail a copy. */
+export class FakeImportStorage implements ImportStorage {
+  log: string[] = [];
+  released: string[] = [];
+  /** Throws on copyIn for these file ids: 'full' or 'error'. */
+  failing = new Map<string, 'full' | 'error'>();
+  /** File ids whose access is refused. */
+  refused = new Set<string>();
+  active = new Set<string>();
+  maxActive = 0;
+
+  constructor(readonly fs: FakeFileSystem) {}
+
+  async startAccess(id: string) {
+    this.log.push(`start ${id}`);
+    if (this.refused.has(id)) {
+      throw new Error('access refused');
+    }
+    this.active.add(id);
+    this.maxActive = Math.max(this.maxActive, this.active.size);
+  }
+
+  async stopAccess(id: string) {
+    this.log.push(`stop ${id}`);
+    this.active.delete(id);
+  }
+
+  async copyIn(id: string, tempPath: string) {
+    this.log.push(`copy ${id}`);
+    const mode = this.failing.get(id);
+    if (mode) {
+      // A real failure leaves a partial file, which the service must delete.
+      this.fs.addFile(tempPath, { size: 1 });
+      throw mode === 'full' ? new StorageFull() : new Error('copy failed');
+    }
+    this.fs.addFile(tempPath, { size: 5000 });
+  }
+
+  async moveInto(tempPath: string, destPath: string, replace: boolean) {
+    const exists = this.fs.nodes.has(destPath);
+    if (exists && !replace) {
+      throw new Error('exists');
+    }
+    this.fs.rename(tempPath, destPath);
+  }
+
+  async remove(path: string) {
+    this.fs.remove(path);
+  }
+
+  async release(ids: string[]) {
+    this.released.push(...ids);
+  }
+}
+
+export const incoming = (...names: string[]): IncomingFile[] =>
+  names.map(name => ({ id: `id:${name}`, name, sizeBytes: 1000 }));
+
+/** Received-files source the test can push into. */
+export class FakeIncomingSource implements IncomingFilesSource {
+  pending: IncomingFile[] = [];
+  listeners = new Set<(files: IncomingFile[]) => void>();
+
+  async takePending() {
+    const files = this.pending;
+    this.pending = [];
+    return files;
+  }
+
+  subscribe(listener: (files: IncomingFile[]) => void) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  push(files: IncomingFile[]) {
+    this.listeners.forEach(l => l(files));
   }
 }

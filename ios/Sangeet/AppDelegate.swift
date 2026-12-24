@@ -7,7 +7,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     Self.writeDocumentsReadmeIfNeeded()
+    Self.sweepImportTempFiles()
     return true
+  }
+
+  /// Removes `.sangeet-import-*.part` files a crash or kill left in Documents,
+  /// before the first scan (E02-REQ-41). Only that exact prefix and suffix.
+  private static func sweepImportTempFiles() {
+    guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+      let names = try? FileManager.default.contentsOfDirectory(atPath: documents.path)
+    else { return }
+    for name in names where name.hasPrefix(".sangeet-import-") && name.hasSuffix(".part") {
+      try? FileManager.default.removeItem(at: documents.appendingPathComponent(name))
+    }
   }
 
   /// S0.2: an empty Documents folder may not show up in Files. Write a small

@@ -31,6 +31,26 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<!-- E02-REQ-29: receive audio by Open in and AirDrop. public.audio also lets an unsupported file arrive, so the sheet can say so (E02-REQ-37). -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Audio</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.audio</string>
+				<string>public.mp3</string>
+				<string>public.mpeg-4-audio</string>
+				<string>com.apple.m4a-audio</string>
+				<string>org.xiph.flac</string>
+			</array>
+		</dict>
+	</array>
 	<!-- AD-12: background audio playback. -->
 	<key>UIBackgroundModes</key>
 	<array>

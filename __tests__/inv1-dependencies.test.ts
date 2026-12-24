@@ -47,3 +47,19 @@ test('app source makes no direct network calls', () => {
     );
   expect(offenders).toEqual([]);
 });
+
+test('import code uses no networking (INV-1, story 2.2)', () => {
+  const files = [
+    'src/domain/services/ImportService.ts',
+    'src/adapters/files/NativeImport.ts',
+    'src/ui/useImport.ts',
+    'src/ui/ImportSheet.tsx',
+    'ios/Sangeet/IncomingFilesModule.swift',
+  ];
+  const NETWORK =
+    /\bfetch\(|XMLHttpRequest|WebSocket|URLSession|NSURLConnection|https?:\/\//;
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    expect({ file, hit: NETWORK.test(text) }).toEqual({ file, hit: false });
+  }
+});

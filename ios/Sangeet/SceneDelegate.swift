@@ -35,10 +35,12 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       connectionOptions: connectionOptions
     )
 
-   
+    // Cold start by Open in or AirDrop: queue the files for the import sheet (E02-REQ-42).
+    IncomingFilesStore.shared.add(connectionOptions.urlContexts.map { $0.url })
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    IncomingFilesStore.shared.add(URLContexts.map { $0.url })
     RCTLinkingManager.scene(scene, openURLContexts: URLContexts)
   }
 

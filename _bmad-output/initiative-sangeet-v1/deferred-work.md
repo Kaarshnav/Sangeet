@@ -30,3 +30,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-copies-songs-in-and-sees-them-appear-plan.md`
   summary: Every scan chunk reloads the whole song list.
   evidence: About 250 full reloads at 1,000 files; measure in the device 1,000-file run before optimising.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-receives-songs-by-open-in-and-airdrop-plan.md`
+  summary: Files that failed to copy, or were not reached after storage-full, stay in Documents/Inbox and are never retried or shown.
+  evidence: Import release rule keeps unprocessed files; the scan skips Inbox. Needs a retry or clean-up rule once the device behaviour is known.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-receives-songs-by-open-in-and-airdrop-plan.md`
+  summary: Import error wording (storage full, couldn't read) is not in EXPERIENCE.md and says "iPhone".
+  evidence: Review against the pickers-and-import contract; ask UX for the copy.

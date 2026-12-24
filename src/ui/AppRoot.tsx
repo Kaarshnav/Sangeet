@@ -7,21 +7,38 @@ import { createAppServices, type AppServices } from '../app/services';
 import { HomeScreen } from './HomeScreen';
 import { useLibrary } from './useLibrary';
 import { ScanningScreen } from './EmptyState';
+import { ImportSheet, ImportToast } from './ImportSheet';
+import { useImport } from './useImport';
 
 function Library({ services }: { services: AppServices }) {
   const { songs, scan, loaded } = useLibrary(services.store, services.scanner);
-  if (!loaded) {
-    return <ScanningScreen />;
-  }
+  // After songs are added the scan picks them up as normal library files (E02-REQ-30).
+  const imports = useImport(services.importer, services.incoming, () => {
+    services.scanner.requestScan();
+  });
   return (
-    <HomeScreen
-      songs={songs}
-      scan={scan}
-      onOpenFiles={openFilesApp}
-      onRetry={() => {
-        services.scanner.requestScan();
-      }}
-    />
+    <>
+      {loaded ? (
+        <HomeScreen
+          songs={songs}
+          scan={scan}
+          onOpenFiles={openFilesApp}
+          onRetry={() => {
+            services.scanner.requestScan();
+          }}
+        />
+      ) : (
+        <ScanningScreen />
+      )}
+      <ImportSheet
+        step={imports.step}
+        onAdd={imports.add}
+        onCancel={imports.cancel}
+        onChoose={imports.choose}
+        onDismiss={imports.dismiss}
+      />
+      <ImportToast message={imports.toast} />
+    </>
   );
 }
 

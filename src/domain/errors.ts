@@ -57,3 +57,10 @@ export class MigrationFailed extends AppError {
     this.version = version;
   }
 }
+
+/** The device ran out of storage while copying a file in (E02-REQ-41). */
+export class StorageFull extends AppError {
+  constructor(cause?: unknown) {
+    super('StorageFull', 'Not enough storage to copy the file', cause);
+  }
+}

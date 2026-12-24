@@ -427,3 +427,14 @@ describe('scan: review fixes', () => {
     expect(cloud.scanner.getState().unsupportedFormats).toEqual([]);
   });
 });
+
+describe('scan: iOS Inbox (story 2.2)', () => {
+  it('skips only the top-level Inbox folder', async () => {
+    const { fs, store, scanner } = await setup();
+    fs.addFile('Inbox/received.mp3')
+      .addFile('Music/Inbox/mine.mp3')
+      .addFile('a.mp3');
+    await scanner.requestScan();
+    expect(await ids(store)).toEqual(['Music/Inbox/mine.mp3', 'a.mp3']);
+  });
+});
