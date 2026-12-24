@@ -93,4 +93,4 @@ The brief's success measures are proposals, not agreed targets (see Notes).
 - Decision (2026-12-24): the launch screen is a white screen with the centred mono pulse mark and no text (owner: epic-release-readiness story 3); no Sally pass.
 - Decision (2026-12-24): OKR Passable and Excellent bands stay unset; OKR-1 "within 2 minutes", OKR-2 and OKR-3 "always" are the only targets.
 - Open question: Search results grouped by songs, albums and artists are not designed; v1 shows one list.
-- Decision (2026-12-24): Sangeet never deletes or overwrites music files on its own; Replace on import is an explicit choice, never the default (see epic-library-scan-first-run, E02-REQ-45 and E02-REQ-46). iOS still removes the app folder if the app itself is deleted; user accepted this on 2026-12-24, music stays in Documents and the Settings note (E07-REQ-12) warns about it.
+- Decision (2026-12-24): no extra no-delete rule beyond the UX contract (Keep both recommended, no silent overwrite, E02-REQ-36). iOS removes the app folder when the app is deleted; user accepted this, music stays in Documents and the Settings note (E07-REQ-12) warns about it.
