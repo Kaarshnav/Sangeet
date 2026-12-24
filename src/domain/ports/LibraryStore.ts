@@ -13,6 +13,7 @@ export interface TrackUpsert extends KnownTrack {
   trackNo: number | null;
   discNo: number | null;
   genre: string | null;
+  year?: number | null;
   durationMs: number;
   artPath: string | null;
 }
@@ -26,6 +27,11 @@ export interface LibrarySong {
   artPath: string | null;
   /** False when the file is missing; such a song is greyed, uncounted and never queued (INV-4). */
   available: boolean;
+  /** Album artist tag; empty or absent when the file has none. */
+  albumArtist?: string;
+  trackNo?: number | null;
+  discNo?: number | null;
+  year?: number | null;
 }
 
 /** A file marked as being read, so a crash can be traced to it (INV-5). */

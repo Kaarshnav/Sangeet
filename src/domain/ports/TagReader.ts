@@ -6,6 +6,8 @@ export interface TagData {
   trackNo: number | null;
   discNo: number | null;
   genre: string | null;
+  /** Release year when the file has one. */
+  year?: number | null;
   /** Milliseconds, integer. */
   durationMs: number;
   /** Absolute path of the cached thumbnail file, never image bytes (AD-8). */

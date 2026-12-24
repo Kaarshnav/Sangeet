@@ -12,6 +12,8 @@ interface Props {
   isHome: boolean;
   title: string;
   onHome: () => void;
+  /** On an album or artist page: the left button goes back instead of Home. */
+  onBack?: () => void;
   onSettings?: () => void;
   onRescan: () => void;
   onOpenFiles: () => void;
@@ -22,6 +24,7 @@ export function TopBar({
   isHome,
   title,
   onHome,
+  onBack,
   onSettings,
   onRescan,
   onOpenFiles,
@@ -57,10 +60,10 @@ export function TopBar({
       ) : (
         <View style={styles.left}>
           <Pressable
-            testID="home-button"
+            testID={onBack ? 'back-button' : 'home-button'}
             accessibilityRole="button"
-            accessibilityLabel="Home"
-            onPress={onHome}
+            accessibilityLabel={onBack ? 'Back' : 'Home'}
+            onPress={onBack ?? onHome}
             style={styles.icon}
           >
             <Text style={[styles.glyph, { color: theme.primary }]}>‹</Text>

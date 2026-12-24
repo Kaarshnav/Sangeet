@@ -22,6 +22,30 @@ async function tableNames(db: NodeSqliteDriver): Promise<string[]> {
   return rows.map(r => String(r.name));
 }
 
+describe('migration 0005 album fields (E03-REQ-26 to 29)', () => {
+  it('adds the columns to a populated version 4 database and forces one re-read', async () => {
+    const db = new NodeSqliteDriver();
+    await runMigrations(db, MIGRATIONS.slice(0, 4));
+    await db.execute(
+      "INSERT INTO tracks (track_id, track_key, title, mtime_ms) VALUES ('a.mp3', 'a.mp3', 'A', 123)",
+    );
+    expect(await runMigrations(db)).toEqual({
+      fromVersion: 4,
+      toVersion: MIGRATIONS.length,
+    });
+    const cols = (await db.execute('PRAGMA table_info(tracks)')).map(c =>
+      String(c.name),
+    );
+    expect(cols).toEqual(
+      expect.arrayContaining(['album_artist', 'release_year']),
+    );
+    const [row] = await db.execute(
+      'SELECT album_artist, release_year, mtime_ms FROM tracks',
+    );
+    expect(row).toEqual({ album_artist: '', release_year: null, mtime_ms: -1 });
+  });
+});
+
 describe('migration 0003 scan guard (INV-5)', () => {
   it('upgrades a version 2 database and adds the guard tables', async () => {
     const db = new NodeSqliteDriver();

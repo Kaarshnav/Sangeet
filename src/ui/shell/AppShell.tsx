@@ -1,8 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { LibrarySong } from '../../domain/ports/LibraryStore';
 import type { NowPlayingStore } from '../../domain/services/NowPlayingStore';
 import type { ScanState } from '../../domain/services/ScanService';
+import { buildLibraryIndex } from '../../domain/services/browse';
+import { AlbumPage } from '../browse/AlbumPage';
+import { AlbumsScreen } from '../browse/AlbumsScreen';
+import { ArtistPage } from '../browse/ArtistPage';
+import { ArtistsScreen } from '../browse/ArtistsScreen';
+import type { BrowseRoute } from '../browse/routes';
 import { SongsScreen } from '../songs/SongsScreen';
 import { useNowPlaying } from '../songs/useNowPlaying';
 import { useTheme } from '../theme';
@@ -51,6 +57,38 @@ export function AppShell({
   const { width, height } = useWindowDimensions();
   const [tab, setTab] = useState<TabKey>(INITIAL_TAB);
   const [segment, setSegment] = useState<SegmentKey>('songs');
+  // Pages opened from Albums or Artists; they stay open while another tab is used.
+  // Albums and Artists build their lists on first visit, then stay mounted for scroll memory.
+  const [visited, setVisited] = useState<SegmentKey[]>(['songs']);
+  const select = (k: SegmentKey) => {
+    setSegment(k);
+    setVisited(v => (v.includes(k) ? v : [...v, k]));
+  };
+  const [stack, setStack] = useState<BrowseRoute[]>([]);
+  const index = useMemo(() => buildLibraryIndex(songs), [songs]);
+  const open = (r: BrowseRoute) => setStack(st => [...st, r]);
+  const route = stack[stack.length - 1] ?? null;
+  const album =
+    route?.kind === 'album' ? index.albumByKey.get(route.key) : null;
+  const artist =
+    route?.kind === 'artist' ? index.artistByKey.get(route.key) : null;
+  // A rescan can remove a page's songs: drop only routes whose target is gone,
+  // and not while a scan runs (they may come back).
+  const scanRunning = scan.phase === 'scanning';
+  useEffect(() => {
+    if (scanRunning) {
+      return;
+    }
+    setStack(st => {
+      const ok = st.filter(r =>
+        r.kind === 'album'
+          ? index.albumByKey.has(r.key)
+          : index.artistByKey.has(r.key),
+      );
+      return ok.length === st.length ? st : ok;
+    });
+  }, [index, scanRunning]);
+  const inPage = tab === 'library' && !!(album || artist);
   const np = useNowPlaying(nowPlaying);
   const current = np.currentId
     ? songs.find(s => s.trackId === np.currentId) ?? null
@@ -69,8 +107,9 @@ export function AppShell({
     >
       <TopBar
         isHome={tab === 'home'}
-        title={title}
+        title={inPage ? '' : title}
         onHome={() => setTab('home')}
+        onBack={inPage ? () => setStack(st => st.slice(0, -1)) : undefined}
         onRescan={onRescan}
         onOpenFiles={onOpenFiles}
       />
@@ -79,27 +118,52 @@ export function AppShell({
           <Placeholder testID="home-slot" text="Home is coming soon." />
         </View>
         <View testID="pane-library" style={pane('library')}>
-          <LibrarySegments active={segment} onSelect={setSegment} />
-          {SEGMENTS.map(s => (
-            <View
-              key={s.key}
-              style={[styles.pane, segment !== s.key && styles.hidden]}
-            >
-              {s.key === 'songs' ? (
-                <SongsScreen
-                  songs={songs}
-                  nowPlaying={nowPlaying}
-                  scanning={scanning}
-                  progress={progress}
-                />
-              ) : (
-                <Placeholder
-                  testID={`${s.key}-slot`}
-                  text={`${s.label} are coming soon.`}
-                />
-              )}
-            </View>
-          ))}
+          <View style={[styles.pane, !!(album || artist) && styles.hidden]}>
+            <LibrarySegments active={segment} onSelect={select} />
+            {SEGMENTS.map(s => (
+              <View
+                key={s.key}
+                style={[styles.pane, segment !== s.key && styles.hidden]}
+              >
+                {s.key === 'songs' ? (
+                  <SongsScreen
+                    songs={songs}
+                    nowPlaying={nowPlaying}
+                    scanning={scanning}
+                    progress={progress}
+                  />
+                ) : !visited.includes(s.key) ? null : s.key === 'albums' ? (
+                  <AlbumsScreen
+                    albums={index.albums}
+                    onOpen={key => open({ kind: 'album', key })}
+                  />
+                ) : s.key === 'artists' ? (
+                  <ArtistsScreen
+                    artists={index.artists}
+                    onOpen={key => open({ kind: 'artist', key })}
+                  />
+                ) : (
+                  <Placeholder
+                    testID={`${s.key}-slot`}
+                    text={`${s.label} are coming soon.`}
+                  />
+                )}
+              </View>
+            ))}
+          </View>
+          {album ? (
+            <AlbumPage
+              album={album}
+              nowPlaying={nowPlaying}
+              onOpenArtist={key => open({ kind: 'artist', key })}
+            />
+          ) : artist ? (
+            <ArtistPage
+              artist={artist}
+              nowPlaying={nowPlaying}
+              onOpenAlbum={key => open({ kind: 'album', key })}
+            />
+          ) : null}
         </View>
         <View testID="pane-playlists" style={pane('playlists')}>
           <Placeholder

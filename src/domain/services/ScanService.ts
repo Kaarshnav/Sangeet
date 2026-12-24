@@ -413,6 +413,7 @@ export class ScanService {
         sizeBytes: file.sizeBytes,
         mtimeMs: file.mtimeMs,
         genre: data.genre,
+        year: data.year ?? null,
         durationMs: data.durationMs,
         artPath: data.artPath,
         ...withFallbacks(file.trackId, data),

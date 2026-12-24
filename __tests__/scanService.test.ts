@@ -438,3 +438,37 @@ describe('scan: iOS Inbox (story 2.2)', () => {
     expect(await ids(store)).toEqual(['Music/Inbox/mine.mp3', 'a.mp3']);
   });
 });
+
+describe('scan: album fields for Albums and Artists (E03-REQ-26 to 31)', () => {
+  it('keeps album artist, track, disc and year in the song list', async () => {
+    const { fs, store, tags, scanner } = await setup();
+    fs.addFile('a.mp3');
+    tags.tags.set(
+      'a.mp3',
+      tagsOf({
+        albumArtist: 'Group',
+        trackNo: 3,
+        discNo: 2,
+        year: 1999,
+      }),
+    );
+    await scanner.requestScan();
+    expect((await store.listSongs())[0]).toMatchObject({
+      albumArtist: 'Group',
+      trackNo: 3,
+      discNo: 2,
+      year: 1999,
+    });
+  });
+
+  it('reads files again once after the 0005 upgrade, so old libraries gain the new fields', async () => {
+    const { driver, fs, store, tags, scanner } = await setup();
+    fs.addFile('a.mp3');
+    await scanner.requestScan();
+    await driver.execute('UPDATE tracks SET mtime_ms = -1');
+    tags.reads.length = 0;
+    await scanner.requestScan();
+    expect(tags.reads).toEqual(['a.mp3']);
+    expect((await store.listKnownTracks())[0].mtimeMs).toBe(1);
+  });
+});

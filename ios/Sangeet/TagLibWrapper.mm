@@ -82,6 +82,7 @@ static NSNumber *_Nullable LeadingNumber(NSString *_Nullable s) {
     if (artist) out[@"artist"] = artist;
     if (album) out[@"album"] = album;
     if (genre) out[@"genre"] = genre;
+    if (tag->year() > 0) out[@"year"] = @(tag->year());
     if (albumArtist) out[@"albumArtist"] = albumArtist;
     if (trackNo) out[@"trackNo"] = trackNo;
     if (discNo) out[@"discNo"] = discNo;

@@ -42,15 +42,20 @@ export class NowPlayingStore {
     if (!song || !song.available) {
       return;
     }
+    const queue = visible.filter(s => s.available).map(s => s.trackId);
     if (this.state.currentId === trackId) {
-      // Already current: never restart (REQ-18); resume if paused.
-      if (!this.state.playing) {
-        this.set({ ...this.state, playing: true });
+      // Already current: never restart (REQ-18); resume if paused. A different
+      // page still replaces the queue (E03-REQ-38) and keeps the current song.
+      const same =
+        queue.length === this.state.queue.length &&
+        queue.every((id, i) => id === this.state.queue[i]);
+      if (!same || !this.state.playing) {
+        this.set({ queue, currentId: trackId, playing: true });
       }
       return;
     }
     this.set({
-      queue: visible.filter(s => s.available).map(s => s.trackId),
+      queue,
       currentId: trackId,
       playing: true,
     });

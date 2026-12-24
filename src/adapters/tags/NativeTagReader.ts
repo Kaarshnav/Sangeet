@@ -12,6 +12,7 @@ interface NativeTagResult {
   genre?: string;
   trackNo?: number | string;
   discNo?: number | string;
+  year?: number | string;
   durationMs: number;
   tagDurationMs?: number;
   artPath?: string;
@@ -58,6 +59,7 @@ export class NativeTagReader implements TagReader {
         trackNo: parseTrackNumber(r.trackNo),
         discNo: parseTrackNumber(r.discNo),
         genre: r.genre ?? null,
+        ...(parseTrackNumber(r.year) ? { year: parseTrackNumber(r.year) } : {}),
         durationMs: Number.isFinite(r.durationMs)
           ? Math.round(r.durationMs)
           : 0,

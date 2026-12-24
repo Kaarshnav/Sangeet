@@ -30,7 +30,7 @@ describe('queue actions (E03-REQ-17, 18; INV-4)', () => {
     const listener = jest.fn();
     store.subscribe(listener);
     const before = store.getState();
-    store.playFrom([song('x'), song('b')], 'b');
+    store.playFrom(list, 'b');
     expect(store.getState()).toBe(before);
     expect(listener).not.toHaveBeenCalled();
   });
@@ -45,6 +45,22 @@ describe('queue actions (E03-REQ-17, 18; INV-4)', () => {
       currentId: 'b',
       playing: true,
     });
+  });
+
+  it('tapping the current song from another list replaces the queue and keeps the song (E03-REQ-38)', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'b');
+    const page = [song('b'), song('z'), song('gone', false)];
+    store.playFrom(page, 'b');
+    expect(store.getState()).toEqual({
+      queue: ['b', 'z'],
+      currentId: 'b',
+      playing: true,
+    });
+    const listener = jest.fn();
+    store.subscribe(listener);
+    store.playFrom(page, 'b');
+    expect(listener).not.toHaveBeenCalled();
   });
 
   it('prune drops vanished ids and clears a vanished current song', () => {

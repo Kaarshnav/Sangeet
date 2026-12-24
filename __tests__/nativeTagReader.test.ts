@@ -13,6 +13,16 @@ describe('NativeTagReader', () => {
     modules.TagReader = { readTags };
   };
 
+  it('passes the year on when the file has one (E03-REQ-29)', async () => {
+    stub(jest.fn().mockResolvedValue({ durationMs: 1, year: 1999 }));
+    await expect(
+      new NativeTagReader().readTags('a.mp3'),
+    ).resolves.toMatchObject({ year: 1999 });
+    stub(jest.fn().mockResolvedValue({ durationMs: 1, year: 0 }));
+    const none = await new NativeTagReader().readTags('a.mp3');
+    expect(none.year ?? null).toBeNull();
+  });
+
   it('maps a native UnplayableFile rejection to the typed error', async () => {
     stub(
       jest.fn().mockRejectedValue({ code: 'UnplayableFile', message: 'bad' }),

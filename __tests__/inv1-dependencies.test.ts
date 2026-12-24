@@ -48,7 +48,7 @@ test('app source makes no direct network calls', () => {
   expect(offenders).toEqual([]);
 });
 
-test('@shopify/flash-list is JS only and has no networking (story 3.1)', () => {
+test('@shopify/flash-list is JS only and has no networking (stories 3.1, 3.2)', () => {
   const dir = path.join(root, 'node_modules', '@shopify', 'flash-list');
   expect(fs.readdirSync(dir).filter(f => f.endsWith('.podspec'))).toEqual([]);
   const NETWORK = /\bfetch\(|XMLHttpRequest|WebSocket/;
@@ -58,12 +58,14 @@ test('@shopify/flash-list is JS only and has no networking (story 3.1)', () => {
   expect(offenders).toEqual([]);
 });
 
-test('shell, songs and theme code use no networking (story 3.1)', () => {
+test('shell, songs and theme code use no networking (stories 3.1, 3.2)', () => {
   const NETWORK =
     /\bfetch\(|XMLHttpRequest|WebSocket|URLSession|NSURLConnection|https?:\/\//;
   const files = [
     ...walk(path.join(root, 'src', 'ui', 'shell')),
     ...walk(path.join(root, 'src', 'ui', 'songs')),
+    ...walk(path.join(root, 'src', 'ui', 'browse')),
+    path.join(root, 'src', 'domain', 'services', 'browse.ts'),
     path.join(root, 'src', 'ui', 'ThemeProvider.tsx'),
     path.join(root, 'src', 'domain', 'services', 'NowPlayingStore.ts'),
     path.join(root, 'src', 'domain', 'services', 'songs.ts'),

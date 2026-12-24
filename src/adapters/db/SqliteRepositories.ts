@@ -89,14 +89,16 @@ export class SqliteRepositories implements Repositories, LibraryStore {
         );
         await tx.execute(
           `INSERT INTO tracks (track_id, track_key, title, artist_id, album_id, track_no,
-             disc_no, genre, duration_ms, art_path, size_bytes, mtime_ms, added_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             disc_no, genre, duration_ms, art_path, size_bytes, mtime_ms, added_at,
+             album_artist, release_year)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(track_key) DO UPDATE SET
              title = excluded.title, artist_id = excluded.artist_id,
              album_id = excluded.album_id, track_no = excluded.track_no,
              disc_no = excluded.disc_no, genre = excluded.genre,
              duration_ms = excluded.duration_ms, art_path = excluded.art_path,
-             size_bytes = excluded.size_bytes, mtime_ms = excluded.mtime_ms`,
+             size_bytes = excluded.size_bytes, mtime_ms = excluded.mtime_ms,
+             album_artist = excluded.album_artist, release_year = excluded.release_year`,
           [
             trackId,
             foldTrackKey(trackId),
@@ -111,6 +113,8 @@ export class SqliteRepositories implements Repositories, LibraryStore {
             t.sizeBytes,
             t.mtimeMs,
             Date.now(),
+            t.albumArtist,
+            t.year ?? null,
           ],
         );
       }
@@ -145,6 +149,7 @@ export class SqliteRepositories implements Repositories, LibraryStore {
   async listSongs(): Promise<LibrarySong[]> {
     const rows = await this.driver.execute(
       `SELECT t.track_id, t.title, t.duration_ms, t.art_path,
+              t.album_artist, t.track_no, t.disc_no, t.release_year,
               COALESCE(a.name, 'Unknown artist') AS artist,
               COALESCE(al.title, 'Unknown album') AS album
        FROM tracks t
@@ -159,6 +164,10 @@ export class SqliteRepositories implements Repositories, LibraryStore {
       album: String(r.album),
       durationMs: Number(r.duration_ms ?? 0),
       artPath: r.art_path == null ? null : String(r.art_path),
+      albumArtist: String(r.album_artist ?? ''),
+      trackNo: r.track_no == null ? null : Number(r.track_no),
+      discNo: r.disc_no == null ? null : Number(r.disc_no),
+      year: r.release_year == null ? null : Number(r.release_year),
       available: true, // The scan removes missing files, so every stored row is present.
     }));
   }

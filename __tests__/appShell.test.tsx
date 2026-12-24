@@ -196,8 +196,8 @@ describe('tab memory (E03-REQ-07, 12)', () => {
 
   it('leaves slots for the later segments and tabs', async () => {
     const { tree } = await mount([song('a')]);
-    await press(tree, 'segment-albums');
-    expect(host(tree, 'albums-slot')).toHaveLength(1);
+    await press(tree, 'segment-folders');
+    expect(host(tree, 'folders-slot')).toHaveLength(1);
     expect(host(tree, 'home-slot')).toHaveLength(1);
   });
 });

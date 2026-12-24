@@ -47,3 +47,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-songs-in-the-app-shell-plan.md`
   summary: Dock card does not grow at large Dynamic Type, landscape dock only trims padding, pulse bars ignore Reduce Motion.
   evidence: Review against EXPERIENCE.md accessibility and landscape sections.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-albums-and-artists-plan.md`
+  summary: Albums with featured-artist tracks ("A feat. B") become "Various artists", and untagged same-name albums by different artists merge.
+  evidence: Both follow E03-REQ-26 and REQ-28 literally; likely common in real libraries. Ask product for a softer rule before release.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-albums-and-artists-plan.md`
+  summary: Album and artist index builds on every song change, not on first visit of Albums or Artists.
+  evidence: AppShell useMemo(buildLibraryIndex(songs)); re-measure on the 5,000-song check in release readiness.

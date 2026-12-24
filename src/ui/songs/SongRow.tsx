@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import type { LibrarySong } from '../../domain/ports/LibraryStore';
 import {
+  displayAlbum,
   displayArtist,
   displayTitle,
   formatDuration,
@@ -22,6 +23,8 @@ interface Props {
   current: boolean;
   playing: boolean;
   onPress: (trackId: string) => void;
+  /** Second line: the artist (Songs, compilations) or the album (artist page). */
+  subline?: 'artist' | 'album';
 }
 
 /** One VoiceOver element per row (REQ-53); wraps to two lines at large text (REQ-54). */
@@ -30,6 +33,7 @@ export const SongRow = memo(function Row({
   current,
   playing,
   onPress,
+  subline = 'artist',
 }: Props) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -62,7 +66,7 @@ export const SongRow = memo(function Row({
           numberOfLines={lines}
           style={[styles.sub, { color: theme.inkSecondary, opacity: grey }]}
         >
-          {displayArtist(song)}
+          {subline === 'album' ? displayAlbum(song) : displayArtist(song)}
         </Text>
         {song.available ? null : (
           <Text

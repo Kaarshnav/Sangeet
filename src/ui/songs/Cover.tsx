@@ -7,15 +7,17 @@ import { useTheme } from '../theme';
 export function Cover({
   artPath,
   size = 48,
+  radius = 8,
 }: {
   artPath: string | null;
   size?: number;
+  radius?: number;
 }) {
   const theme = useTheme();
   const [failed, setFailed] = useState(false);
   // A recycled list row gets a new cover: forget the old failure.
   useEffect(() => setFailed(false), [artPath]);
-  const box = { width: size, height: size, borderRadius: 8 };
+  const box = { width: size, height: size, borderRadius: radius };
   if (artPath && !failed) {
     return (
       <Image
@@ -35,12 +37,14 @@ export function Cover({
       accessible={false}
       style={[box, styles.tile, { backgroundColor: theme.brand }]}
     >
-      <Text style={styles.glyph}>♪</Text>
+      <Text style={[styles.glyph, { fontSize: Math.round(size * 0.42) }]}>
+        ♪
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   tile: { alignItems: 'center', justifyContent: 'center' },
-  glyph: { color: '#FFFFFF', fontSize: 20 },
+  glyph: { color: '#FFFFFF' },
 });
