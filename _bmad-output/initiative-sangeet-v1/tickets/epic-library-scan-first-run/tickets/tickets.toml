@@ -1,0 +1,33 @@
+# Library scan and first run: stories in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "Listener copies songs in and sees them appear"
+description = "A new listener sees how to add music, copies files into the Sangeet folder and watches them appear, and the library stays correct as files change. A person copies real files on a device."
+verify = "100 copied MP3s appear on launch, removed and renamed files update the library, and the empty state shows and returns as specified."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17", "E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21", "E02-REQ-22", "E02-REQ-23", "E02-REQ-24", "E02-REQ-25", "E02-REQ-26", "E02-REQ-27", "E02-REQ-28"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-4", "INV-5", "INV-6", "INV-9"]
+context = ["_bmad-output/ux/empty-state/EXPERIENCE.md", "_bmad-output/sangeet-v1-docs/05-story-edge-cases.md", "_bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md"]
+references = ["design — _bmad-output/branding/DESIGN.md", "design — _bmad-output/ux/empty-state/EXPERIENCE.md#layout", "design — _bmad-output/ux/empty-state/EXPERIENCE.md#content", "design — _bmad-output/ux/empty-state/EXPERIENCE.md#states", "design — _bmad-output/ux/empty-state/mockups/empty-state.html"]
+after = ["epic-foundation-spikes"]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Listener receives songs by Open in and AirDrop"
+description = "A listener sends songs to Sangeet by Open in or AirDrop, answers an import sheet about duplicates and unsupported files, and sees the songs in the library."
+verify = "AirDropped songs import after the sheet, duplicates get a number suffix with Keep both, and unsupported files are skipped with a count."
+covers = ["E02-REQ-29", "E02-REQ-30", "E02-REQ-31", "E02-REQ-32", "E02-REQ-33", "E02-REQ-34", "E02-REQ-35", "E02-REQ-36", "E02-REQ-37", "E02-REQ-38", "E02-REQ-39", "E02-REQ-40", "E02-REQ-41", "E02-REQ-42", "E02-REQ-43", "E02-REQ-44"]
+okrs = []
+invariants = ["INV-1", "INV-2", "INV-6", "INV-9"]
+context = ["_bmad-output/ux/pickers-and-import/EXPERIENCE.md", "_bmad-output/sangeet-v1-docs/05-story-edge-cases.md", "_bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md"]
+references = ["design — _bmad-output/branding/DESIGN.md", "design — _bmad-output/ux/pickers-and-import/EXPERIENCE.md#import", "design — _bmad-output/ux/pickers-and-import/mockups/pickers-and-import.html"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
