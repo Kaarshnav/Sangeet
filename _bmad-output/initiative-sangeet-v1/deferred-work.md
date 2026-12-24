@@ -68,3 +68,13 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-starts-from-home-plan.md`
   summary: Greeting reads "Good evening" from 00:00 to 04:59.
   evidence: EXPERIENCE.md#home gives only the afternoon range; ask UX whether the small hours need their own greeting.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-plays-songs-in-the-background-and-from-the-lock-screen-plan.md`
+  summary: Decision needed: AD-12 (Previous always goes back and wraps; Next on last wraps) conflicts with the story's 3 s Previous rule and stay-paused-on-last.
+  evidence: Code follows the story (E04-REQ-11, 12, 13, 15). Product owner to choose; amend AD-12 or the story.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-plays-songs-in-the-background-and-from-the-lock-screen-plan.md`
+  summary: Unplug pause relies on AVPlayer; the adapter never emits route-lost (E04-REQ-09).
+  evidence: Library exposes no route-change event. Add an AVAudioSession route observer in the adapter if the device run shows no pause.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-plays-songs-in-the-background-and-from-the-lock-screen-plan.md`
+  summary: Full queue is loaded into the engine on every context change; commands run serially.
+  evidence: Gap on context change and a 5,000-song queue cost; one slow load delays lock-screen commands. Measure on the device.

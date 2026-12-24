@@ -5,3 +5,4 @@ export type * from './SqlDriver';
 export type * from './TagReader';
 export type * from './ImportStorage';
 export type * from './SettingsStore';
+export type * from './PlayerEngine';

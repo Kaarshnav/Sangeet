@@ -117,3 +117,62 @@ describe('queue actions (E03-REQ-17, 18; INV-4)', () => {
     expect(store.getState().currentId).toBe('a');
   });
 });
+
+describe('with a playback service attached (epic 4)', () => {
+  const commands = () => ({
+    setQueue: jest.fn(),
+    play: jest.fn(),
+    toggle: jest.fn(),
+    next: jest.fn(),
+    previous: jest.fn(),
+  });
+
+  it('forwards the queue and leaves toggle and next to the service', () => {
+    const store = new NowPlayingStore();
+    const c = commands();
+    store.attach(c);
+    store.playFrom(list, 'b');
+    expect(c.setQueue).toHaveBeenCalledWith(
+      [list[0], list[1], list[3]],
+      'b',
+      true,
+    );
+    store.togglePlaying();
+    store.next();
+    store.previous();
+    expect(c.toggle).toHaveBeenCalledTimes(1);
+    expect(c.next).toHaveBeenCalledTimes(1);
+    expect(c.previous).toHaveBeenCalledTimes(1);
+    // The service owns these changes; the store did not move by itself.
+    expect(store.getState().currentId).toBe('b');
+    expect(store.getState().playing).toBe(true);
+  });
+
+  it('resumes a paused current song with play, not a reload', () => {
+    const store = new NowPlayingStore();
+    const c = commands();
+    store.attach(c);
+    store.playFrom(list, 'b');
+    store.mirror({ playing: false });
+    c.setQueue.mockClear();
+    store.playFrom(list, 'b');
+    expect(c.play).toHaveBeenCalledTimes(1);
+    expect(c.setQueue).not.toHaveBeenCalled();
+  });
+
+  it('mirrors engine state and progress and tells listeners once', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'a');
+    const state = jest.fn();
+    const progress = jest.fn();
+    store.subscribe(state);
+    store.subscribeProgress(progress);
+    store.mirror({ currentId: 'c', playing: false });
+    store.mirror({ currentId: 'c', playing: false });
+    store.mirrorProgress({ positionMs: 1000, durationMs: 5000 });
+    store.mirrorProgress({ positionMs: 1000, durationMs: 5000 });
+    expect(state).toHaveBeenCalledTimes(1);
+    expect(progress).toHaveBeenCalledTimes(1);
+    expect(store.getProgress()).toEqual({ positionMs: 1000, durationMs: 5000 });
+  });
+});

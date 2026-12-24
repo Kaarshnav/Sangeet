@@ -28,3 +28,5 @@ export const UNSUPPORTED_AUDIO_EXTENSIONS = [
   'ac3',
   'dsf',
 ] as const;
+/** Previous restarts the song after this many ms, else goes back (E04-REQ-11, 12). */
+export const PREVIOUS_RESTART_MS = 3000;

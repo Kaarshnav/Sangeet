@@ -40,6 +40,11 @@ export class NativeFileSystem implements FileSystem {
     };
   }
 
+  /** Absolute Documents folder, for building file URLs at play time (INV-2). */
+  documentsPath(): Promise<string> {
+    return native().getDocumentsPath();
+  }
+
   async statFile(relativePath: string): Promise<FileStat | null> {
     return (await native().statFile(relativePath)) ?? null;
   }

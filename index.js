@@ -5,10 +5,9 @@
 import { AppRegistry } from 'react-native';
 import App from './App';
 import { name as appName } from './app.json';
+import { registerPlaybackService } from './src/adapters/player/RntpPlayerEngine';
 
-if (__DEV__) {
-  // Spike-only service for lock-screen commands; epic 4 builds the real one.
-  require('./src/adapters/player/SpikePlayer').registerSpikePlaybackService();
-}
+// Lock-screen and headphone commands reach the PlayerEngine through this service (AD-4).
+registerPlaybackService();
 
 AppRegistry.registerComponent(appName, () => App);

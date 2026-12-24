@@ -5,10 +5,12 @@ import {
   NativeImportStorage,
   NativeIncomingFiles,
 } from '../adapters/files/NativeImport';
+import { rntpEngine } from '../adapters/player/RntpPlayerEngine';
 import { NativeTagReader } from '../adapters/tags/NativeTagReader';
 import { NowPlayingStore } from '../domain/services/NowPlayingStore';
 import type { SettingsStore } from '../domain/ports/SettingsStore';
 import type { IncomingFilesSource } from '../domain/ports/ImportStorage';
+import { PlaybackService } from '../domain/services/PlaybackService';
 import { ImportService } from '../domain/services/ImportService';
 import { ScanService } from '../domain/services/ScanService';
 
@@ -17,6 +19,8 @@ export interface AppServices {
   /** Theme choice; absent in tests that do not need it. */
   settings?: SettingsStore;
   nowPlaying?: NowPlayingStore;
+  /** Drives the audio engine from the store; absent in tests of other screens. */
+  playback?: PlaybackService;
   scanner: ScanService;
   /** Absent where import is not wired (tests of other screens). */
   importer?: ImportService;
@@ -32,10 +36,19 @@ export async function createAppServices(): Promise<AppServices> {
   const files = new NativeFileSystem();
   const scanner = new ScanService(files, new NativeTagReader(), store);
   const importer = new ImportService(files, new NativeImportStorage());
+  const nowPlaying = new NowPlayingStore();
+  // The playback library sits behind the PlayerEngine port (AD-4); it is unproven on a device.
+  const playback = new PlaybackService({
+    engine: rntpEngine,
+    store: nowPlaying,
+    files,
+    documentsDir: () => files.documentsPath(),
+  });
   return {
     store,
     settings: store,
-    nowPlaying: new NowPlayingStore(),
+    nowPlaying,
+    playback,
     scanner,
     importer,
     incoming: new NativeIncomingFiles(),

@@ -11,6 +11,8 @@ import { useLibrary } from './useLibrary';
 import { ScanningScreen } from './EmptyState';
 import { ImportSheet, ImportToast } from './ImportSheet';
 import { useImport } from './useImport';
+import { PlaybackToast } from './shell/PlaybackToast';
+import { UnplayableProvider } from './songs/UnplayableContext';
 
 function Library({ services }: { services: AppServices }) {
   const { songs, scan, loaded } = useLibrary(services.store, services.scanner);
@@ -23,7 +25,7 @@ function Library({ services }: { services: AppServices }) {
     services.scanner.requestScan();
   });
   return (
-    <>
+    <UnplayableProvider registry={services.playback?.unplayable}>
       {loaded ? (
         <HomeScreen
           songs={songs}
@@ -45,7 +47,8 @@ function Library({ services }: { services: AppServices }) {
         onDismiss={imports.dismiss}
       />
       <ImportToast message={imports.toast} />
-    </>
+      <PlaybackToast notice={services.playback?.notice} />
+    </UnplayableProvider>
   );
 }
 

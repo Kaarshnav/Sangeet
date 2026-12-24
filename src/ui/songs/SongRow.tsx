@@ -16,6 +16,7 @@ import {
 } from '../../domain/services/songs';
 import { useTheme } from '../theme';
 import { Cover } from './Cover';
+import { useUnplayable } from './UnplayableContext';
 import { PulseBars } from './PulseBars';
 
 interface Props {
@@ -42,12 +43,15 @@ export const SongRow = memo(function Row({
   const { fontScale } = useWindowDimensions();
   const lines = fontScale > 1.3 ? 2 : 1;
   const grey = song.available ? 1 : 0.45;
+  const failed = useUnplayable().has(song.trackId);
   return (
     <Pressable
       testID="song-row"
       accessible
       accessibilityRole="button"
-      accessibilityLabel={`${typed ? 'Song: ' : ''}${songLabel(song, current)}`}
+      accessibilityLabel={`${typed ? 'Song: ' : ''}${songLabel(song, current)}${
+        failed ? ', could not be played' : ''
+      }`}
       accessibilityState={{ selected: current, disabled: !song.available }}
       onPress={() => onPress(song.trackId)}
       style={[styles.row, { borderBottomColor: theme.hairline }]}
@@ -81,6 +85,15 @@ export const SongRow = memo(function Row({
           </Text>
         )}
       </View>
+      {failed ? (
+        <Text
+          testID="unplayable-icon"
+          accessible={false}
+          style={[styles.warning, { color: theme.critical }]}
+        >
+          {'\u26A0'}
+        </Text>
+      ) : null}
       {current ? <PulseBars playing={playing} color={theme.primary} /> : null}
       <Text
         style={[styles.duration, { color: theme.inkSecondary, opacity: grey }]}
@@ -104,5 +117,6 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   title: { fontSize: 17, fontWeight: '600' },
   sub: { fontSize: 15 },
+  warning: { fontSize: 17 },
   duration: { fontSize: 15, fontVariant: ['tabular-nums'] },
 });
