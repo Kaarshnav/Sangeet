@@ -88,3 +88,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-controls-playback-from-now-playing-and-the-dock-card-plan.md`
   summary: Now Playing light covers need a stronger scrim for 4.5:1 text; wash colour is a path hash, not the cover's colour.
   evidence: One fixed 0.45 black scrim gives roughly 3.4:1 on a white cover. Needs a native colour read.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-manages-the-queue-and-resumes-where-they-left-off-plan.md`
+  summary: Engine reorder is remove-all-then-re-add (O(n)); with 5,000 songs it outlasts the 500 ms echo-suppression window, so a song ending right after an edit can be swallowed.
+  evidence: Review of RntpPlayerEngine.reorder and REORDER_ECHO_MS. Measure on the device 5,000-song queue; consider move/remove commands per AD-3.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-manages-the-queue-and-resumes-where-they-left-off-plan.md`
+  summary: Queue "Next from" label always reads "your library"; drag-to-reorder has no auto-scroll; row menu is an Alert.
+  evidence: Lists carry no name until playlists exist; contract asks for an anchored menu. Revisit after epic 5 and the device drag check.

@@ -462,10 +462,13 @@ describe('speed (E04-REQ-45, 46, 47)', () => {
     await t.settle();
     await Promise.resolve();
     await t.settle();
-    expect(t.engine.rate).toBe(2);
+    // Shown at once, but the engine hears it only when playback starts (INV-3).
     expect(t.store.getModes().rate).toBe(2);
-    expect(t.engine.calls).toEqual(['rate:2']);
+    expect(t.engine.calls).toEqual([]);
     expect(t.store.getState().playing).toBe(false);
+    await t.start(0);
+    expect(t.engine.rate).toBe(2);
+    expect(t.engine.calls).toContain('rate:2');
   });
 
   it('keeps the speed in memory when saving fails', async () => {

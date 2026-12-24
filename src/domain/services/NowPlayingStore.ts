@@ -21,6 +21,17 @@ export interface PlaybackModes {
   rate: number;
 }
 
+/**
+ * The play order as the queue sheet needs it. `ids` can hold a song twice;
+ * rows are told apart by position. The `upNext` songs right after `index`
+ * are "Playing next" (added by the listener), the rest "Next from".
+ */
+export interface QueueView {
+  ids: string[];
+  index: number;
+  upNext: number;
+}
+
 /** Repeat button order (E04-REQ-42). */
 export const nextRepeat = (m: RepeatMode): RepeatMode =>
   m === 'off' ? 'all' : m === 'all' ? 'one' : 'off';
@@ -52,6 +63,13 @@ export interface PlaybackCommands {
   setShuffle(on: boolean): void;
   setRepeat(mode: RepeatMode): void;
   setRate(rate: number): void;
+  /** Queue editing (story 4.3); positions are in the play order. */
+  playNext(songs: LibrarySong[]): void;
+  addToQueue(songs: LibrarySong[]): void;
+  moveInQueue(from: number, to: number): void;
+  removeFromQueue(position: number): void;
+  clearUpcoming(): void;
+  jumpToQueue(position: number): void;
 }
 
 /**
@@ -74,6 +92,8 @@ export class NowPlayingStore {
   private listeners = new Set<Listener>();
   private modes: PlaybackModes = { shuffle: false, repeat: 'off', rate: 1 };
   private modeListeners = new Set<() => void>();
+  private queueView: QueueView = { ids: [], index: -1, upNext: 0 };
+  private queueListeners = new Set<() => void>();
 
   constructor(private random: () => number = Math.random) {}
 
@@ -115,6 +135,37 @@ export class NowPlayingStore {
     }
     this.modes = next;
     this.modeListeners.forEach(l => l());
+  }
+
+  getQueueView = (): QueueView => this.queueView;
+
+  subscribeQueueView = (l: () => void): (() => void) => {
+    this.queueListeners.add(l);
+    return () => this.queueListeners.delete(l);
+  };
+
+  mirrorQueueView(view: QueueView) {
+    const old = this.queueView;
+    if (
+      old.index === view.index &&
+      old.upNext === view.upNext &&
+      old.ids.length === view.ids.length &&
+      old.ids.every((id, i) => id === view.ids[i])
+    ) {
+      return;
+    }
+    this.queueView = view;
+    this.queueListeners.forEach(l => l());
+  }
+
+  /** A song the store has seen, for queue rows. */
+  songFor(trackId: string): LibrarySong | undefined {
+    return this.songs.get(trackId);
+  }
+
+  /** Remembers songs so queue rows and restore can show them. */
+  know(songs: LibrarySong[]) {
+    this.remember(songs);
   }
 
   /** Engine to screens: copy what the engine reports without sending a command. */
@@ -233,6 +284,65 @@ export class NowPlayingStore {
     this.set({ queue, currentId, playing });
     this.remember(songs);
     this.commands?.setQueue(this.queueSongs(queue), currentId, playing, true);
+  }
+
+  /** Session restore: the saved list is shown as the queue, paused. */
+  restoreState(
+    songs: LibrarySong[],
+    queue: string[],
+    original: string[],
+    currentId: string,
+  ) {
+    this.remember(songs);
+    this.source = original;
+    this.set({ queue, currentId, playing: false });
+  }
+
+  /** "Play next" on songs (E04-REQ-60); with an empty player they load paused. */
+  playNext(songs: LibrarySong[]) {
+    this.enqueue(songs, true);
+  }
+
+  /** "Add to queue" (E04-REQ-61). */
+  addToQueue(songs: LibrarySong[]) {
+    this.enqueue(songs, false);
+  }
+
+  private enqueue(songs: LibrarySong[], top: boolean) {
+    const ok = songs.filter(s => s.available);
+    if (ok.length === 0 || !this.commands) {
+      return;
+    }
+    this.remember(ok);
+    if (this.state.currentId === null) {
+      // Nothing is playing: the songs become the queue, paused (INV-3).
+      const ids = ok.map(s => s.trackId);
+      this.source = ids;
+      this.set({ queue: ids, currentId: ids[0], playing: false });
+      this.commands.setQueue(ok, ids[0], false);
+      return;
+    }
+    if (top) {
+      this.commands.playNext(ok);
+    } else {
+      this.commands.addToQueue(ok);
+    }
+  }
+
+  moveInQueue(from: number, to: number) {
+    this.commands?.moveInQueue(from, to);
+  }
+
+  removeFromQueue(position: number) {
+    this.commands?.removeFromQueue(position);
+  }
+
+  clearUpcoming() {
+    this.commands?.clearUpcoming();
+  }
+
+  jumpToQueue(position: number) {
+    this.commands?.jumpToQueue(position);
   }
 
   togglePlaying() {

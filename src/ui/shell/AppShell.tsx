@@ -15,6 +15,7 @@ import { FoldersScreen } from '../browse/FoldersScreen';
 import type { BrowseRoute } from '../browse/routes';
 import { SearchScreen } from '../search/SearchScreen';
 import { SongsScreen } from '../songs/SongsScreen';
+import { SongMenuProvider } from '../songs/SongMenuContext';
 import { useNowPlaying } from '../songs/useNowPlaying';
 import { useTheme } from '../theme';
 import { NowPlayingScreen } from '../player/NowPlayingScreen';
@@ -159,123 +160,128 @@ export function AppShell({
   const pane = (k: TabKey) => [styles.pane, tab !== k && styles.hidden];
 
   return (
-    <View
-      testID="app-shell"
-      style={[styles.flex, { backgroundColor: theme.page }]}
-    >
-      <TopBar
-        isHome={tab === 'home'}
-        title={inPage ? '' : title}
-        onHome={() => setTab('home')}
-        onBack={inPage ? back : undefined}
-        onRescan={onRescan}
-        onOpenFiles={onOpenFiles}
-      />
-      <View style={styles.flex}>
-        <View testID="pane-home" style={pane('home')}>
-          <HomeTab
-            current={current}
-            positionMs={home?.positionMs}
-            progressFrom={nowPlaying}
-            recent={recent}
-            active={tab === 'home'}
-            favouritesEnabled={!!home?.onOpenFavourites}
-            now={home?.now}
-            onOpenChip={openChip}
-            onOpenNowPlaying={openPlayer}
-            onPlayRecent={(list, id) => nowPlaying.playFrom(list, id)}
-          />
-        </View>
-        <View testID="pane-library" style={pane('library')}>
-          <View style={[styles.pane, !!(album || artist) && styles.hidden]}>
-            <LibrarySegments active={segment} onSelect={select} />
-            {SEGMENTS.map(s => (
-              <View
-                key={s.key}
-                style={[styles.pane, segment !== s.key && styles.hidden]}
-              >
-                {s.key === 'songs' ? (
-                  <SongsScreen
-                    songs={songs}
-                    nowPlaying={nowPlaying}
-                    scanning={scanning}
-                    progress={progress}
-                  />
-                ) : !visited.includes(s.key) ? null : s.key === 'albums' ? (
-                  <AlbumsScreen
-                    albums={index.albums}
-                    onOpen={key => open({ kind: 'album', key })}
-                  />
-                ) : s.key === 'artists' ? (
-                  <ArtistsScreen
-                    artists={index.artists}
-                    onOpen={key => open({ kind: 'artist', key })}
-                  />
-                ) : (
-                  <FoldersScreen
-                    songs={songs}
-                    nowPlaying={nowPlaying}
-                    scanning={scanRunning}
-                  />
-                )}
-              </View>
-            ))}
+    <SongMenuProvider store={nowPlaying}>
+      <View
+        testID="app-shell"
+        style={[styles.flex, { backgroundColor: theme.page }]}
+      >
+        <TopBar
+          isHome={tab === 'home'}
+          title={inPage ? '' : title}
+          onHome={() => setTab('home')}
+          onBack={inPage ? back : undefined}
+          onRescan={onRescan}
+          onOpenFiles={onOpenFiles}
+        />
+        <View style={styles.flex}>
+          <View testID="pane-home" style={pane('home')}>
+            <HomeTab
+              current={current}
+              positionMs={home?.positionMs}
+              progressFrom={nowPlaying}
+              recent={recent}
+              active={tab === 'home'}
+              favouritesEnabled={!!home?.onOpenFavourites}
+              now={home?.now}
+              onOpenChip={openChip}
+              onOpenNowPlaying={openPlayer}
+              onPlayRecent={(list, id) => nowPlaying.playFrom(list, id)}
+            />
           </View>
-          {album ? (
-            <AlbumPage
-              album={album}
-              nowPlaying={nowPlaying}
-              onOpenArtist={key => open({ kind: 'artist', key })}
+          <View testID="pane-library" style={pane('library')}>
+            <View style={[styles.pane, !!(album || artist) && styles.hidden]}>
+              <LibrarySegments active={segment} onSelect={select} />
+              {SEGMENTS.map(s => (
+                <View
+                  key={s.key}
+                  style={[styles.pane, segment !== s.key && styles.hidden]}
+                >
+                  {s.key === 'songs' ? (
+                    <SongsScreen
+                      songs={songs}
+                      nowPlaying={nowPlaying}
+                      scanning={scanning}
+                      progress={progress}
+                    />
+                  ) : !visited.includes(s.key) ? null : s.key === 'albums' ? (
+                    <AlbumsScreen
+                      albums={index.albums}
+                      onOpen={key => open({ kind: 'album', key })}
+                    />
+                  ) : s.key === 'artists' ? (
+                    <ArtistsScreen
+                      artists={index.artists}
+                      onOpen={key => open({ kind: 'artist', key })}
+                    />
+                  ) : (
+                    <FoldersScreen
+                      songs={songs}
+                      nowPlaying={nowPlaying}
+                      scanning={scanRunning}
+                    />
+                  )}
+                </View>
+              ))}
+            </View>
+            {album ? (
+              <AlbumPage
+                album={album}
+                nowPlaying={nowPlaying}
+                onOpenArtist={key => open({ kind: 'artist', key })}
+              />
+            ) : artist ? (
+              <ArtistPage
+                artist={artist}
+                nowPlaying={nowPlaying}
+                onOpenAlbum={key => open({ kind: 'album', key })}
+              />
+            ) : null}
+          </View>
+          <View testID="pane-playlists" style={pane('playlists')}>
+            <Placeholder
+              testID="playlists-slot"
+              text="Playlists are coming soon."
             />
-          ) : artist ? (
-            <ArtistPage
-              artist={artist}
+          </View>
+          <View testID="pane-search" style={pane('search')}>
+            <SearchScreen
+              songs={songs}
+              index={index}
               nowPlaying={nowPlaying}
-              onOpenAlbum={key => open({ kind: 'album', key })}
+              onOpenAlbum={key => open({ kind: 'album', key, from: 'search' })}
+              onOpenArtist={key =>
+                open({ kind: 'artist', key, from: 'search' })
+              }
             />
-          ) : null}
+          </View>
         </View>
-        <View testID="pane-playlists" style={pane('playlists')}>
-          <Placeholder
-            testID="playlists-slot"
-            text="Playlists are coming soon."
-          />
-        </View>
-        <View testID="pane-search" style={pane('search')}>
-          <SearchScreen
-            songs={songs}
-            index={index}
-            nowPlaying={nowPlaying}
-            onOpenAlbum={key => open({ kind: 'album', key, from: 'search' })}
-            onOpenArtist={key => open({ kind: 'artist', key, from: 'search' })}
-          />
-        </View>
+        <Dock
+          active={tab}
+          onSelect={selectTab}
+          song={current}
+          playing={np.playing}
+          compact={width > height}
+          onTogglePlay={() => nowPlaying.togglePlaying()}
+          onNext={() => nowPlaying.next()}
+          onOpen={openPlayer}
+          onJumpForward={() => nowPlaying.jumpForward()}
+          onJumpBack={() => nowPlaying.jumpBack()}
+          store={nowPlaying}
+        />
+        <NowPlayingScreen
+          visible={playerOpen}
+          store={nowPlaying}
+          song={current}
+          notice={notice}
+          library={songs}
+          onCollapse={() => setPlayerOpen(false)}
+          onBrowse={() => {
+            setPlayerOpen(false);
+            setTab('library');
+          }}
+        />
       </View>
-      <Dock
-        active={tab}
-        onSelect={selectTab}
-        song={current}
-        playing={np.playing}
-        compact={width > height}
-        onTogglePlay={() => nowPlaying.togglePlaying()}
-        onNext={() => nowPlaying.next()}
-        onOpen={openPlayer}
-        onJumpForward={() => nowPlaying.jumpForward()}
-        onJumpBack={() => nowPlaying.jumpBack()}
-        store={nowPlaying}
-      />
-      <NowPlayingScreen
-        visible={playerOpen}
-        store={nowPlaying}
-        song={current}
-        notice={notice}
-        onCollapse={() => setPlayerOpen(false)}
-        onBrowse={() => {
-          setPlayerOpen(false);
-          setTab('library');
-        }}
-      />
-    </View>
+    </SongMenuProvider>
   );
 }
 

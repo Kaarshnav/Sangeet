@@ -82,10 +82,17 @@ export class FakePlayerEngine implements PlayerEngine {
     this.arrive();
   }
 
-  async reorder(tracks: EngineTrack[], currentId: string) {
+  async reorder(
+    tracks: EngineTrack[],
+    currentId: string,
+    currentIndex?: number,
+  ) {
     this.calls.push('reorder');
     this.tracks = tracks;
-    this.index = tracks.findIndex(t => t.id === currentId);
+    this.index =
+      currentIndex !== undefined && tracks[currentIndex]?.id === currentId
+        ? currentIndex
+        : tracks.findIndex(t => t.id === currentId);
   }
 
   async setRate(rate: number) {

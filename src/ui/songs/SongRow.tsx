@@ -18,6 +18,7 @@ import { useTheme } from '../theme';
 import { Cover } from './Cover';
 import { useUnplayable } from './UnplayableContext';
 import { PulseBars } from './PulseBars';
+import { useSongMenu } from './SongMenuContext';
 
 interface Props {
   song: LibrarySong;
@@ -44,6 +45,8 @@ export const SongRow = memo(function Row({
   const lines = fontScale > 1.3 ? 2 : 1;
   const grey = song.available ? 1 : 0.45;
   const failed = useUnplayable().has(song.trackId);
+  const menu = useSongMenu();
+  const canQueue = !!menu && song.available;
   return (
     <Pressable
       testID="song-row"
@@ -54,6 +57,11 @@ export const SongRow = memo(function Row({
       }`}
       accessibilityState={{ selected: current, disabled: !song.available }}
       onPress={() => onPress(song.trackId)}
+      onLongPress={canQueue ? () => menu(song) : undefined}
+      accessibilityActions={
+        canQueue ? [{ name: 'queue', label: 'Play next or add to queue' }] : []
+      }
+      onAccessibilityAction={() => (canQueue ? menu(song) : undefined)}
       style={[styles.row, { borderBottomColor: theme.hairline }]}
     >
       <View style={{ opacity: grey }}>

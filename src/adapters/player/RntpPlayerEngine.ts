@@ -283,9 +283,16 @@ export class RntpPlayerEngine implements PlayerEngine {
     await TrackPlayer.skip(index, positionMs ? positionMs / 1000 : undefined);
   }
 
-  async reorder(tracks: EngineTrack[], currentId: string) {
+  async reorder(
+    tracks: EngineTrack[],
+    currentId: string,
+    currentIndex?: number,
+  ) {
     await this.ensureReady();
-    const at = tracks.findIndex(t => t.id === currentId);
+    const at =
+      currentIndex !== undefined && tracks[currentIndex]?.id === currentId
+        ? currentIndex
+        : tracks.findIndex(t => t.id === currentId);
     const active = await TrackPlayer.getActiveTrackIndex();
     const queue = await TrackPlayer.getQueue();
     if (at < 0 || active === undefined || queue[active]?.id !== currentId) {

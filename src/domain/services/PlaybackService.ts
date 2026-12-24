@@ -49,6 +49,20 @@ const SEEK_END_GUARD_MS = 1000;
 /** A pause this soon after playing counts as "was playing" for interruptions. */
 const RECENTLY_PLAYING_MS = 1000;
 
+/** Position of `id` in `ids` nearest to `near`, or -1. */
+function nearest(ids: string[], id: string, near: number): number {
+  let best = -1;
+  for (let i = 0; i < ids.length; i++) {
+    if (
+      ids[i] === id &&
+      (best < 0 || Math.abs(i - near) < Math.abs(best - near))
+    ) {
+      best = i;
+    }
+  }
+  return best;
+}
+
 export interface PlaybackDeps {
   engine: PlayerEngine;
   store: NowPlayingStore;
@@ -80,7 +94,11 @@ export class PlaybackService implements PlaybackCommands {
   /** The list as the listener started it; shuffle off returns to it (AD-3). */
   private original: LibrarySong[] = [];
   private shuffled = false;
+  /** Songs right after the current one that the listener added ("Playing next"). */
+  private upNext = 0;
   private rate = 1;
+  /** A saved speed not yet sent to the engine: it waits for the first play (INV-3). */
+  private deferRate = false;
   /** Index the listener sees: updated at once on every tap. */
   private index = -1;
   /** Index the engine was last told or reported. */
@@ -134,11 +152,22 @@ export class PlaybackService implements PlaybackCommands {
       value => {
         const rate = parseSpeed(value);
         if (rate !== 1 && !this.rateChosen) {
-          this.setRate(rate, false);
+          this.useSavedRate(rate);
         }
       },
       () => {},
     );
+  }
+
+  /** Shows a saved speed now; the engine hears it when playback starts, never while paused (INV-3). */
+  private useSavedRate(rate: number) {
+    if (this.intendedPlaying) {
+      this.setRate(rate, false);
+      return;
+    }
+    this.rate = Math.min(SPEED_MAX, Math.max(SPEED_MIN, rate));
+    this.deferRate = true;
+    this.deps.store.mirrorModes({ rate: this.rate });
   }
 
   dispose() {
@@ -157,19 +186,46 @@ export class PlaybackService implements PlaybackCommands {
     const keepPosition =
       currentId !== null && currentId === this.songs[this.index]?.trackId;
     const resume = keepPosition ? this.positionMs : 0;
+    let index: number;
     if (pruned) {
       // Songs dropped after a rescan: `songs` is already the play order.
       const keep = new Set(songs.map(x => x.trackId));
       this.original = this.original.filter(x => keep.has(x.trackId));
+      const old = this.songs;
+      // Keep our own entries (a song queued twice is two objects), minus the dropped ones.
+      songs = old.filter(x => keep.has(x.trackId));
+      const at = this.index;
+      const before =
+        at < 0 ? 0 : old.slice(0, at).filter(x => keep.has(x.trackId)).length;
+      this.upNext =
+        at < 0
+          ? 0
+          : old
+              .slice(at + 1, at + 1 + this.upNext)
+              .filter(x => keep.has(x.trackId)).length;
+      index =
+        currentId === null
+          ? -1
+          : songs[before]?.trackId === currentId
+          ? before
+          : songs.findIndex(x => x.trackId === currentId);
     } else {
       this.original = songs;
+      this.upNext = 0;
       if (this.shuffled && currentId !== null) {
         songs = this.shuffleAround(songs, currentId);
         this.deps.store.mirror({ queue: songs.map(x => x.trackId) });
       }
+      index =
+        currentId === null ? -1 : songs.findIndex(x => x.trackId === currentId);
     }
     this.songs = songs;
-    this.index = currentId === null ? -1 : this.indexOf(currentId);
+    this.index = index;
+    this.begin(playing, resume, keepPosition);
+  }
+
+  /** Loads the song at `index` into the engine; paused unless `playing`. */
+  private begin(playing: boolean, resume: number, keepPosition: boolean) {
     this.resetNavigation();
     this.intendedPlaying = playing && this.index >= 0;
     const token = this.navToken;
@@ -182,6 +238,7 @@ export class PlaybackService implements PlaybackCommands {
         durationMs: this.songs[asked]?.durationMs ?? 0,
       });
     }
+    this.publishQueue();
     this.runNav(async () => {
       if (token !== this.navToken) {
         return;
@@ -205,8 +262,9 @@ export class PlaybackService implements PlaybackCommands {
       }
       if (start !== asked) {
         // The tapped song's file is gone: skip it without a message (E04-REQ-18).
-        this.index = start;
+        this.setIndex(start);
         this.deps.store.mirror({ currentId: this.songs[start].trackId });
+        this.publishQueue();
       }
       const tracks = await this.buildTracks();
       if (token !== this.navToken) {
@@ -217,20 +275,45 @@ export class PlaybackService implements PlaybackCommands {
         positionMs: start === asked ? resume : 0,
         play: this.intendedPlaying,
       });
-      this.markEngine(tracks, tracks[start].id);
+      this.markEngine(tracks, tracks[start].id, start);
       await this.applyRate();
     });
   }
 
-  /** Remembers the order the engine now has and which song it is on. */
-  private markEngine(tracks: EngineTrack[], currentId: string) {
-    this.engineIds = tracks.map(t => t.id);
-    this.engineIndex = this.engineIds.indexOf(currentId);
+  /** Moves the current index; "Playing next" songs passed on the way are used up. */
+  private setIndex(next: number) {
+    const d = next - this.index;
+    if (this.index >= 0 && next >= 0) {
+      this.upNext =
+        d > 0 ? Math.max(0, this.upNext - d) : d < 0 ? 0 : this.upNext;
+    }
+    this.index = next;
   }
 
-  /** Engine position of a song in the play order. */
+  private publishQueue() {
+    this.deps.store.mirrorQueueView({
+      ids: this.songs.map(x => x.trackId),
+      index: this.index,
+      upNext: this.upNext,
+    });
+  }
+
+  /** Remembers the order the engine now has and which song it is on. */
+  private markEngine(tracks: EngineTrack[], currentId: string, at?: number) {
+    this.engineIds = tracks.map(t => t.id);
+    this.engineIndex =
+      at !== undefined && this.engineIds[at] === currentId
+        ? at
+        : this.engineIds.indexOf(currentId);
+  }
+
+  /** Engine position of a song in the play order; the nearest copy when it is queued twice. */
   private slot(songIndex: number): number {
-    const at = this.engineIds.indexOf(this.songs[songIndex].trackId);
+    const id = this.songs[songIndex].trackId;
+    if (this.engineIds[songIndex] === id) {
+      return songIndex;
+    }
+    const at = nearest(this.engineIds, id, songIndex);
     return at >= 0 ? at : songIndex;
   }
 
@@ -244,6 +327,10 @@ export class PlaybackService implements PlaybackCommands {
     this.failureHandledFor = null;
     this.endHandledFor = null;
     this.deps.store.mirror({ playing: true });
+    if (this.deferRate) {
+      this.deferRate = false;
+      this.run(() => this.deps.engine.setRate(this.rate));
+    }
     this.run(() => this.deps.engine.play(), true);
   }
 
@@ -391,6 +478,7 @@ export class PlaybackService implements PlaybackCommands {
   setRate(rate: number, save = true) {
     const clamped = Math.min(SPEED_MAX, Math.max(SPEED_MIN, rate));
     this.rate = clamped;
+    this.deferRate = false;
     this.deps.store.mirrorModes({ rate: clamped });
     this.run(() => this.deps.engine.setRate(clamped));
     if (save) {
@@ -403,6 +491,10 @@ export class PlaybackService implements PlaybackCommands {
 
   /** Re-applies a non-normal speed after a load; a failure keeps playing at the old speed. */
   private async applyRate() {
+    if (this.deferRate && !this.intendedPlaying) {
+      return;
+    }
+    this.deferRate = false;
     if (this.rate !== 1) {
       try {
         await this.deps.engine.setRate(this.rate);
@@ -432,12 +524,39 @@ export class PlaybackService implements PlaybackCommands {
     if (!current) {
       return;
     }
-    const order = on
-      ? this.shuffleAround(this.original, current.trackId)
-      : this.original;
-    if (order.some(x => x.trackId === current.trackId)) {
-      this.applyOrder(order, current.trackId);
+    // Songs the listener added stay right after the current one either way.
+    const run = this.songs.slice(this.index + 1, this.index + 1 + this.upNext);
+    if (on) {
+      // The current song is not upcoming again, wherever its entry came from.
+      const rest = [...this.original];
+      const at = rest.includes(current)
+        ? rest.indexOf(current)
+        : rest.findIndex(x => x.trackId === current.trackId);
+      if (at >= 0) {
+        rest.splice(at, 1);
+      }
+      this.shuffleInPlace(rest);
+      this.applyOrder([current, ...run, ...rest], 0, run.length);
+      return;
     }
+    // Back to the original order; a listener-added current song takes the place of its library copy.
+    const base = [...this.original];
+    let at = base.indexOf(current);
+    if (at < 0) {
+      at = base.findIndex(x => x.trackId === current.trackId);
+      if (at >= 0) {
+        base[at] = current;
+      } else {
+        base.push(current);
+        at = base.length - 1;
+      }
+    }
+    this.original = base;
+    this.applyOrder(
+      [...base.slice(0, at + 1), ...run, ...base.slice(at + 1)],
+      at,
+      run.length,
+    );
   }
 
   private shuffleAround(list: LibrarySong[], currentId: string): LibrarySong[] {
@@ -460,33 +579,285 @@ export class PlaybackService implements PlaybackCommands {
    * in the same command queue as navigation, around the song it is on, and
    * falls back to a reload if it cannot reorder.
    */
-  private applyOrder(order: LibrarySong[], currentId: string) {
+  private applyOrder(order: LibrarySong[], index: number, upNext: number) {
     this.songs = order;
-    this.index = order.findIndex(x => x.trackId === currentId);
+    this.index = index;
+    this.upNext = upNext;
     this.deps.store.mirror({ queue: order.map(x => x.trackId) });
+    this.publishQueue();
     this.runNav(async () => {
       const onId = this.engineIds[this.engineIndex];
       if (!onId) {
         return;
       }
       const tracks = await this.buildTracks();
+      const ids = tracks.map(t => t.id);
+      const at =
+        ids[this.index] === onId ? this.index : nearest(ids, onId, this.index);
       this.reorderUntil = this.now() + REORDER_ECHO_MS;
       try {
-        await this.deps.engine.reorder(tracks, onId);
+        await this.deps.engine.reorder(tracks, onId, at);
       } catch {
         await this.deps.engine.load(tracks, {
-          startIndex: Math.max(
-            0,
-            tracks.findIndex(t => t.id === onId),
-          ),
+          startIndex: Math.max(0, at),
           positionMs: this.positionMs,
           play: this.intendedPlaying,
         });
         await this.applyRate();
       }
-      this.markEngine(tracks, onId);
+      this.markEngine(tracks, onId, at);
       this.reorderUntil = this.now() + REORDER_ECHO_MS;
     });
+  }
+
+  // Queue editing (story 4.3). Positions are in the play order.
+
+  /** Puts songs at the top of "Playing next" (E04-REQ-60). */
+  playNext(added: LibrarySong[]) {
+    this.insert(added, this.index + 1);
+  }
+
+  /** Puts songs at the end of "Playing next" (E04-REQ-61); the same song may be queued again (E04-REQ-62). */
+  addToQueue(added: LibrarySong[]) {
+    this.insert(added, this.index + 1 + this.upNext);
+  }
+
+  private insert(added: LibrarySong[], at: number) {
+    const ok = added.filter(s => s.available);
+    if (ok.length === 0 || this.index < 0) {
+      return;
+    }
+    // Each queued entry is its own object, so a song queued twice stays two entries.
+    const entries = ok.map(x => ({ ...x }));
+    this.edit(
+      [...this.songs.slice(0, at), ...entries, ...this.songs.slice(at)],
+      this.index,
+      this.upNext + ok.length,
+    );
+  }
+
+  /** Applies an edited order; without shuffle the original list follows it. */
+  private edit(order: LibrarySong[], index: number, upNext: number) {
+    if (!this.shuffled) {
+      this.original = order.filter((_, i) => i <= index || i > index + upNext);
+    }
+    this.applyOrder(order, index, upNext);
+  }
+
+  /** Drag, or Move up, Move down, Move to top, of an upcoming song (E04-REQ-58, 69). */
+  moveInQueue(from: number, to: number) {
+    const n = this.songs.length;
+    if (
+      this.index < 0 ||
+      from <= this.index ||
+      to <= this.index ||
+      from >= n ||
+      to >= n ||
+      from === to
+    ) {
+      return;
+    }
+    const runEnd = this.index + this.upNext;
+    const fromIn = from <= runEnd;
+    const order = [...this.songs];
+    const [moved] = order.splice(from, 1);
+    // The group follows where the row lands; the first place is always "Playing next".
+    const toIn = to <= runEnd || to === this.index + 1;
+    let entry = moved;
+    if (this.shuffled && fromIn !== toIn) {
+      if (toIn) {
+        // A "Next from" song becomes a listener-added one: it leaves the original list.
+        entry = { ...moved };
+        this.dropFromOriginal([moved]);
+      } else {
+        // A listener-added song becomes a "Next from" one: shuffle off must still find it.
+        this.addToOriginal(moved);
+      }
+    }
+    order.splice(to, 0, entry);
+    this.edit(
+      order,
+      this.index,
+      this.upNext - (fromIn ? 1 : 0) + (toIn ? 1 : 0),
+    );
+  }
+
+  /** Removes an upcoming song, or the current one, which plays the next song (E04-REQ-63). */
+  removeFromQueue(position: number) {
+    if (
+      position < 0 ||
+      position >= this.songs.length ||
+      position < this.index
+    ) {
+      return;
+    }
+    if (position === this.index) {
+      this.removeCurrent();
+      return;
+    }
+    const inRun = position <= this.index + this.upNext;
+    const order = [...this.songs];
+    const [gone] = order.splice(position, 1);
+    if (this.shuffled) {
+      this.dropFromOriginal([gone]);
+    }
+    this.edit(order, this.index, this.upNext - (inRun ? 1 : 0));
+  }
+
+  /** Upcoming songs go; the current one keeps playing (E04-REQ-64). */
+  clearUpcoming() {
+    if (this.index < 0 || this.index >= this.songs.length - 1) {
+      return;
+    }
+    if (this.shuffled) {
+      this.dropFromOriginal(this.songs.slice(this.index + 1));
+    }
+    this.edit(this.songs.slice(0, this.index + 1), this.index, 0);
+  }
+
+  /** Tapping a queue row plays that song (E04-REQ-57). */
+  jumpToQueue(position: number) {
+    if (
+      this.index < 0 ||
+      position === this.index ||
+      position < 0 ||
+      position >= this.songs.length
+    ) {
+      return;
+    }
+    this.go(position, 1);
+  }
+
+  /** Takes these very entries out of the original list; a copy added by the listener is not in it. */
+  private dropFromOriginal(entries: LibrarySong[]) {
+    const gone = new Set(entries);
+    this.original = this.original.filter(x => !gone.has(x));
+  }
+
+  /** Puts an entry that stopped being "Playing next" into the original list, after the current song. */
+  private addToOriginal(entry: LibrarySong) {
+    const current = this.songs[this.index];
+    let at = this.original.indexOf(current);
+    if (at < 0) {
+      at = this.original.findIndex(x => x.trackId === current?.trackId);
+    }
+    const rest = [...this.original];
+    rest.splice(at < 0 ? rest.length : at + 1, 0, entry);
+    this.original = rest;
+  }
+
+  private removeCurrent() {
+    const gone = this.songs[this.index];
+    const order = [...this.songs];
+    order.splice(this.index, 1);
+    let next = this.index;
+    let upNext = Math.max(0, this.upNext - 1);
+    let playing = this.intendedPlaying;
+    if (this.shuffled) {
+      this.dropFromOriginal([gone]);
+    }
+    if (order.length === 0) {
+      next = -1;
+      upNext = 0;
+    } else if (next >= order.length) {
+      // No song after it: wrap with repeat all, else wait on the one before.
+      next = this.repeat === 'all' ? 0 : order.length - 1;
+      upNext = 0;
+      playing = this.repeat === 'all' && playing;
+    }
+    if (!this.shuffled) {
+      this.original = order.filter((_, i) => i <= next || i > next + upNext);
+    }
+    this.songs = order;
+    this.index = next;
+    this.upNext = upNext;
+    this.deps.store.mirror({
+      queue: order.map(x => x.trackId),
+      currentId: next < 0 ? null : order[next].trackId,
+      playing: playing && next >= 0,
+    });
+    this.begin(playing, 0, false);
+  }
+
+  /** What the session snapshot needs (AD-10). */
+  getSession(): {
+    order: string[];
+    original: string[];
+    index: number;
+    upNext: number;
+    positionMs: number;
+  } {
+    return {
+      positionMs: this.positionMs,
+      order: this.songs.map(x => x.trackId),
+      original: this.original.map(x => x.trackId),
+      index: this.index,
+      upNext: this.upNext,
+    };
+  }
+
+  /**
+   * Puts a saved session back, paused at its position (E04-REQ-71, 72). The
+   * songs are already checked against the library and the disk.
+   */
+  restore(r: {
+    songs: LibrarySong[];
+    original: LibrarySong[];
+    index: number;
+    upNext: number;
+    positionMs: number;
+    shuffle: boolean;
+    repeat: RepeatMode;
+    rate: number;
+  }) {
+    const song = r.songs[r.index];
+    if (!song || this.index >= 0) {
+      return;
+    }
+    // Every entry is its own object: original ones are shared with the original list, listener-added ones are copies.
+    const pool = r.original.map(x => ({ ...x }));
+    this.original = pool;
+    const free = [...pool];
+    this.songs = r.songs.map((x, i) => {
+      if (i > r.index && i <= r.index + r.upNext) {
+        return { ...x };
+      }
+      const at = free.findIndex(y => y.trackId === x.trackId);
+      return at >= 0 ? free.splice(at, 1)[0] : { ...x };
+    });
+    this.index = r.index;
+    this.upNext = r.upNext;
+    this.shuffled = r.shuffle;
+    this.repeat = r.repeat;
+    if (!this.rateChosen) {
+      this.rate = Math.min(SPEED_MAX, Math.max(SPEED_MIN, r.rate));
+      this.deferRate = this.rate !== 1;
+    }
+    // A position past the end of a changed file starts the song again (E04-REQ-75).
+    const position =
+      r.positionMs > 0 &&
+      (song.durationMs <= 0 || r.positionMs < song.durationMs)
+        ? r.positionMs
+        : 0;
+    this.positionMs = position;
+    this.deps.store.mirrorModes({
+      shuffle: r.shuffle,
+      repeat: r.repeat,
+      rate: this.rate,
+    });
+    this.deps.store.mirror({
+      queue: this.songs.map(x => x.trackId),
+      currentId: song.trackId,
+      playing: false,
+    });
+    this.deps.store.mirrorProgress({
+      positionMs: position,
+      durationMs: song.durationMs,
+    });
+    this.begin(false, position, true);
+    if (r.repeat !== 'off') {
+      this.run(() => this.deps.engine.setRepeat(r.repeat));
+    }
   }
 
   /**
@@ -502,6 +873,7 @@ export class PlaybackService implements PlaybackCommands {
     }
     this.songs = order;
     this.index = 0;
+    this.upNext = 0;
     this.positionMs = 0;
     this.intendedPlaying = play;
     this.resetNavigation();
@@ -510,6 +882,7 @@ export class PlaybackService implements PlaybackCommands {
       currentId: order[0].trackId,
       playing: play,
     });
+    this.publishQueue();
     this.deps.store.mirrorProgress({
       positionMs: 0,
       durationMs: order[0].durationMs,
@@ -635,13 +1008,18 @@ export class PlaybackService implements PlaybackCommands {
     // The id comes from the event, or from the order the engine has; never from
     // a position in the play order, which can be ahead of the engine's.
     const id = trackId ?? this.engineIds[index] ?? null;
-    const at = id === null ? -1 : this.indexOf(id);
+    const at =
+      id === null
+        ? -1
+        : this.songs[index]?.trackId === id && this.engineIds[index] === id
+        ? index
+        : this.indexOf(id, this.index + 1);
     if (at < 0 || this.navPending > 0 || this.now() < this.reorderUntil) {
       // Steps of our own load, skip or reorder pass through; the newest command decides.
       return;
     }
     this.engineIndex = index;
-    if (id === this.songs[this.index]?.trackId) {
+    if (at === this.index) {
       return;
     }
     // The engine moved on by itself (a song ended natively): resync.
@@ -657,9 +1035,10 @@ export class PlaybackService implements PlaybackCommands {
       this.reshuffleWrap(true, lastId, id);
       return;
     }
-    this.index = at;
+    this.setIndex(at);
     this.positionMs = 0;
     this.deps.store.mirror({ currentId: id });
+    this.publishQueue();
     this.deps.store.mirrorProgress({
       positionMs: 0,
       durationMs: this.songs[at].durationMs,
@@ -760,7 +1139,7 @@ export class PlaybackService implements PlaybackCommands {
   ) {
     const failedId =
       trackId ?? this.engineIds[engineIndex ?? this.engineIndex] ?? null;
-    const at = failedId === null ? -1 : this.indexOf(failedId);
+    const at = failedId === null ? -1 : this.indexOf(failedId, this.index);
     const song = this.songs[at];
     // Stale first: an error about a song the listener left, or a duplicate or
     // late repeat, must not mark songs or grow the failure count.
@@ -832,14 +1211,26 @@ export class PlaybackService implements PlaybackCommands {
 
   // Helpers.
 
-  private indexOf(trackId: string): number {
-    return this.songs.findIndex(s => s.trackId === trackId);
+  /** The song's position; the copy nearest `near` when it is queued more than once. */
+  private indexOf(trackId: string, near = -1): number {
+    if (near < 0) {
+      return this.songs.findIndex(s => s.trackId === trackId);
+    }
+    if (this.songs[near]?.trackId === trackId) {
+      return near;
+    }
+    return nearest(
+      this.songs.map(s => s.trackId),
+      trackId,
+      near,
+    );
   }
 
   private moveTo(index: number) {
-    this.index = index;
+    this.setIndex(index);
     this.positionMs = 0;
     this.deps.store.mirror({ currentId: this.songs[index].trackId });
+    this.publishQueue();
     this.deps.store.mirrorProgress({
       positionMs: 0,
       durationMs: this.songs[index].durationMs,
@@ -868,7 +1259,7 @@ export class PlaybackService implements PlaybackCommands {
         return;
       }
       // Found by id: a shuffle toggled meanwhile has reordered the songs.
-      const from = this.indexOf(targetId);
+      const from = this.indexOf(targetId, target);
       if (from < 0) {
         return;
       }

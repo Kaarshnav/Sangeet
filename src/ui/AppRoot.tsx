@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NowPlayingStore } from '../domain/services/NowPlayingStore';
 import { ThemeProvider } from './ThemeProvider';
@@ -20,6 +20,23 @@ function Library({ services }: { services: AppServices }) {
     () => services.nowPlaying ?? new NowPlayingStore(),
     [services],
   );
+  // Restore the last session paused, then save it as it changes (E04-REQ-70, 71).
+  const session = services.session;
+  useEffect(() => {
+    if (!session) {
+      return;
+    }
+    session.start();
+    const sub = AppState.addEventListener('change', next => {
+      if (next !== 'active') {
+        session.saveNow();
+      }
+    });
+    return () => {
+      sub.remove();
+      session.stop();
+    };
+  }, [session]);
   // After songs are added the scan picks them up as normal library files (E02-REQ-30).
   const imports = useImport(services.importer, services.incoming, () => {
     services.scanner.requestScan();

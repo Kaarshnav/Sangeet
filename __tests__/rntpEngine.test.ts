@@ -156,6 +156,17 @@ describe('RntpPlayerEngine', () => {
     await expect(engine.reorder([t('cur')], 'cur')).rejects.toThrow();
   });
 
+  it('reorders around the right copy when the playing song is queued twice (E04-REQ-62)', async () => {
+    const engine = new RntpPlayerEngine();
+    const t = (id: string) => ({ ...track, id });
+    mockQueue = ['x', 'y', 'z', 'cur', 'w'].map(id => ({ id }));
+    await engine.reorder([t('a'), t('cur'), t('cur'), t('b')], 'cur', 2);
+    const adds = mockCalls.filter(c => c.startsWith('add'));
+    // Two songs go in front of the playing one, one behind it.
+    expect(adds[0]).toMatch(/"id":"a".*"id":"cur".*\],0$/);
+    expect(adds[1]).toMatch(/^add:\[.*"id":"b".*\]$/);
+  });
+
   it('an empty list clears the player without playing', async () => {
     const engine = new RntpPlayerEngine();
     await engine.load([], { startIndex: 0, play: false });

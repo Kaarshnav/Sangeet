@@ -11,11 +11,12 @@ import type {
   LibraryStore,
   TrackUpsert,
 } from '../../domain/ports/LibraryStore';
+import type { SessionStore } from '../../domain/ports/SessionStore';
 import type { SqlDriver, SqlExecutor } from '../../domain/ports/SqlDriver';
 import { foldTrackKey, normalizeRelativePath } from '../../domain/paths';
 
 /** Driver-agnostic Repositories; the op-sqlite driver is injected at the edge. */
-export class SqliteRepositories implements Repositories, LibraryStore {
+export class SqliteRepositories implements Repositories, LibraryStore, SessionStore {
   constructor(private readonly driver: SqlDriver) {}
 
   runMigrations() {
@@ -185,6 +186,24 @@ export class SqliteRepositories implements Repositories, LibraryStore {
       'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
       [key, value],
     );
+  }
+
+  async loadSession(): Promise<string | null> {
+    const rows = await this.driver.execute(
+      'SELECT payload FROM session_snapshot WHERE id = 1',
+    );
+    return rows[0]?.payload == null ? null : String(rows[0].payload);
+  }
+
+  async saveSession(payload: string, savedAt: number): Promise<void> {
+    await this.driver.execute(
+      'INSERT INTO session_snapshot (id, payload, saved_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, saved_at = excluded.saved_at',
+      [payload, savedAt],
+    );
+  }
+
+  async clearSession(): Promise<void> {
+    await this.driver.execute('DELETE FROM session_snapshot WHERE id = 1');
   }
 
   async markInFlight(reads: InFlightRead[]): Promise<void> {

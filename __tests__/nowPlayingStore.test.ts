@@ -131,6 +131,12 @@ describe('with a playback service attached (epic 4)', () => {
     setShuffle: jest.fn(),
     setRepeat: jest.fn(),
     setRate: jest.fn(),
+    playNext: jest.fn(),
+    addToQueue: jest.fn(),
+    moveInQueue: jest.fn(),
+    removeFromQueue: jest.fn(),
+    clearUpcoming: jest.fn(),
+    jumpToQueue: jest.fn(),
   });
 
   it('forwards the queue and leaves toggle and next to the service', () => {

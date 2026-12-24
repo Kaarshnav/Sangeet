@@ -12,6 +12,7 @@ import type { SettingsStore } from '../domain/ports/SettingsStore';
 import type { IncomingFilesSource } from '../domain/ports/ImportStorage';
 import { PlaybackService } from '../domain/services/PlaybackService';
 import { ImportService } from '../domain/services/ImportService';
+import { SessionService } from '../domain/services/SessionService';
 import { ScanService } from '../domain/services/ScanService';
 
 export interface AppServices {
@@ -21,6 +22,8 @@ export interface AppServices {
   nowPlaying?: NowPlayingStore;
   /** Drives the audio engine from the store; absent in tests of other screens. */
   playback?: PlaybackService;
+  /** Saves and restores the play session; absent in tests of other screens. */
+  session?: SessionService;
   scanner: ScanService;
   /** Absent where import is not wired (tests of other screens). */
   importer?: ImportService;
@@ -45,8 +48,16 @@ export async function createAppServices(): Promise<AppServices> {
     documentsDir: () => files.documentsPath(),
     settings: store,
   });
+  const session = new SessionService({
+    sessions: store,
+    library: store,
+    files,
+    store: nowPlaying,
+    playback,
+  });
   return {
     store,
+    session,
     settings: store,
     nowPlaying,
     playback,

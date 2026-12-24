@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Modal,
   PanResponder,
@@ -25,6 +25,7 @@ import type { PlaybackNotice } from '../../domain/services/playbackSignals';
 import { SeekBar } from './SeekBar';
 import { SpeedSheet } from './SpeedSheet';
 import { useNowPlaying } from '../songs/useNowPlaying';
+import { QueueScreen } from '../queue/QueueScreen';
 
 export const MESSAGE_FILE_MISSING =
   'File not found. It may have been deleted or renamed.';
@@ -48,13 +49,22 @@ interface Props {
   onBrowse: () => void;
   /** Playback messages show at the top of the player (the app's own toast sits beneath the Modal). */
   notice?: PlaybackNotice;
-  /** Extension point for story 4.3: shows the queue button when given. */
+  /** Shows the queue button; given a library, the queue sheet opens by itself (story 4.3). */
   onOpenQueue?: () => void;
+  library?: LibrarySong[];
 }
 
 /** Full-screen Now Playing over the library (E04-REQ-26 to 28). */
-export function NowPlayingScreen({ visible, ...rest }: Props) {
+export function NowPlayingScreen({ visible, library, ...rest }: Props) {
   const reduceMotion = useReduceMotion();
+  const [queueOpen, setQueueOpen] = useState(false);
+  useEffect(() => {
+    if (!visible) {
+      setQueueOpen(false);
+    }
+  }, [visible]);
+  const openQueue =
+    rest.onOpenQueue ?? (library ? () => setQueueOpen(true) : undefined);
   return (
     <Modal
       visible={visible}
@@ -67,7 +77,15 @@ export function NowPlayingScreen({ visible, ...rest }: Props) {
         'landscape-right',
       ]}
     >
-      <Player {...rest} reduceMotion={reduceMotion} />
+      <Player {...rest} onOpenQueue={openQueue} reduceMotion={reduceMotion} />
+      {library ? (
+        <QueueScreen
+          visible={queueOpen && visible}
+          store={rest.store}
+          library={library}
+          onClose={() => setQueueOpen(false)}
+        />
+      ) : null}
     </Modal>
   );
 }
