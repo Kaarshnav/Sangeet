@@ -10,6 +10,7 @@ sources: ["_bmad-output/sangeet-v1-docs/04-epics-and-stories.md", "_bmad-output/
 companions: ["_bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md", "_bmad-output/branding/DESIGN.md"]
 after: ["epic-play-music"]
 refined: false
+status: dropped
 risk: low
 ---
 
@@ -46,3 +47,7 @@ A listener hearts songs, sees a Favourites list, and sees the last 100 played so
 - stories — _bmad-output/sangeet-v1-docs/04-epics-and-stories.md
 - edge cases — _bmad-output/sangeet-v1-docs/05-story-edge-cases.md
 - ux — _bmad-output/ux/HANDOFF.md, section Screen inventory
+
+## Notes
+
+- Dropped: merged into epic-playlists (now "Playlists, favourites and recents") on 2026-12-24; both share the list layout, song menus and sheets, and each was too small alone. Its requirements live in epic-playlists as E05-REQ-38 to E05-REQ-62.

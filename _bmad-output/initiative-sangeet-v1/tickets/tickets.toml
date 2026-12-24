@@ -38,9 +38,9 @@ after = [{ epic = 3, needs = "Browse and find music" }]
 [[epic]]
 id = 5
 slug = "epic-playlists"
-title = "Playlists"
-description = "A listener creates and manages playlists, adds songs from any song or from an Add songs picker, and playlists survive file changes."
-covers = ["CAP-5"]
+title = "Playlists, favourites and recents"
+description = "A listener creates and manages playlists, adds songs from any song or from an Add songs picker, hearts songs, and sees Favourites and the last 100 played songs; all of it survives restarts and file changes."
+covers = ["CAP-5", "CAP-6"]
 okrs = ["OKR-3"]
 after = [{ epic = 4, needs = "Play music" }]
 
@@ -49,8 +49,8 @@ id = 6
 slug = "epic-favourites-recents"
 title = "Favourites and recently played"
 description = "A listener hearts songs, sees a Favourites list, and sees the last 100 played songs."
-covers = ["CAP-6"]
-okrs = ["OKR-3"]
+covers = []
+okrs = []
 after = [{ epic = 4, needs = "Play music" }]
 
 [[epic]]
@@ -69,4 +69,4 @@ title = "Quality and release readiness"
 description = "The v1 app is verified accessible, private, fast on a large library and tested on a real iPhone, with its mono icon and launch screen in place."
 covers = ["CAP-8"]
 okrs = ["OKR-1", "OKR-2"]
-after = [{ epic = 5, needs = "Playlists" }, { epic = 6, needs = "Favourites and recently played" }, { epic = 7, needs = "Settings and About" }]
+after = [{ epic = 5, needs = "Playlists, favourites and recents" }, { epic = 7, needs = "Settings and About" }]

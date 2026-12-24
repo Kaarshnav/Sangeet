@@ -47,7 +47,7 @@ The brief's success measures are proposals, not agreed targets (see Notes).
 | CAP-3 | Browse and find music | epic-browse-find-music | — |
 | CAP-4 | Play music | epic-play-music | — |
 | CAP-5 | Playlists | epic-playlists | — |
-| CAP-6 | Favourites and recently played | epic-favourites-recents | — |
+| CAP-6 | Favourites and recently played | epic-playlists | — |
 | CAP-7 | Settings and About | epic-settings-about | — |
 | CAP-8 | Quality and release readiness | epic-release-readiness | — |
 
@@ -89,5 +89,7 @@ The brief's success measures are proposals, not agreed targets (see Notes).
 
 - Decision (2026-12-23): 8 epics in this build order; E3 and E4 merged; Home in the browse epic; landscape for other screens uses wider rows and a compact bottom dock; sorting and equalizer are v2.
 - Assumption: OKR targets come from the brief's unconfirmed success measures; Passable and Excellent bands are unset.
-- Open question: Launch screen and splash are not designed (owner: Sally, fresh chat).
+- Decision (2026-12-24): epic-favourites-recents merged into epic-playlists ("Playlists, favourites and recents"); CAP-5 and CAP-6 both owned there. Epics 1, 5, 7 and 8 refined with stories 2026-12-24.
+- Decision (2026-12-24): the launch screen is a white screen with the centred mono pulse mark and no text (owner: epic-release-readiness story 3); no Sally pass.
+- Decision (2026-12-24): OKR Passable and Excellent bands stay unset; OKR-1 "within 2 minutes", OKR-2 and OKR-3 "always" are the only targets.
 - Open question: Search results grouped by songs, albums and artists are not designed; v1 shows one list.

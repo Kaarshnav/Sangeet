@@ -132,8 +132,8 @@ Accessibility
 - Non-goal: the Settings screen body (Settings epic).
 - Touch point: the theme picker control — saved choice and engine built here; owner of the control: epic-settings-about.
 - Touch point: tap-to-play audio, mini-player card actions and Now Playing screen — this epic only replaces the queue and shows state; owner: epic-play-music.
-- Touch point: song and album ⋯ menu entries Play next, Add to queue, Favourite, Add to playlist — owners: epic-play-music, epic-favourites-recents, epic-playlists.
-- Touch point: Recently played data and the Favourites chip target — owner: epic-favourites-recents.
+- Touch point: song and album ⋯ menu entries Play next, Add to queue, Favourite, Add to playlist — owners: epic-play-music, epic-playlists.
+- Touch point: Recently played data and the Favourites chip target — owner: epic-playlists.
 
 ## References
 

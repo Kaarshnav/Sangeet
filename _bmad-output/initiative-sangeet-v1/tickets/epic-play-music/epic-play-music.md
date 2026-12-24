@@ -143,10 +143,10 @@ Queue and session
 - Non-goal: equalizer (v2); the top-bar slot stays hidden.
 - Non-goal: lock-screen long press, iOS-owned (S3.3).
 
-- Touch point: the heart and "+ Playlist" controls on Now Playing — added by their epics; owners: epic-favourites-recents, epic-playlists.
-- Touch point: the Favourite entry in queue and song ⋯ menus — owner: epic-favourites-recents.
+- Touch point: the heart and "+ Playlist" controls on Now Playing — added by their epics; owner: epic-playlists.
+- Touch point: the Favourite entry in queue and song ⋯ menus — owner: epic-playlists.
 - Touch point: the song ⋯ menu entries Play next and Add to queue are wired here onto the rows built in epic-browse-find-music.
-- Touch point: counting a song as recently played after 5 seconds — owner: epic-favourites-recents.
+- Touch point: counting a song as recently played after 5 seconds — owner: epic-playlists.
 
 ## References
 

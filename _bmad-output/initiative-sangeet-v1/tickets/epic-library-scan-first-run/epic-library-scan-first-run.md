@@ -103,7 +103,7 @@ Open in and AirDrop
 - Non-goal: browse screens (next epic).
 - Non-goal: Settings help text, owned by the Settings epic.
 
-- Touch point: removing a song from playlists as "Unavailable" and from favourites and recents — owners: epic-playlists, epic-favourites-recents.
+- Touch point: removing a song from playlists as "Unavailable" and from favourites and recents — owner: epic-playlists.
 - Touch point: skipping a deleted song during playback — owner: epic-play-music.
 - Touch point: the Settings Rescan and Open Sangeet folder actions reuse this epic's scan and Files button — owner: epic-settings-about.
 

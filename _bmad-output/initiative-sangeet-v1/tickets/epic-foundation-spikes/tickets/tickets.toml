@@ -1,0 +1,32 @@
+# Foundation and risk spikes: stories in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "Developer proves playback, tags and data on a real iPhone"
+description = "A developer runs the spike harness on a physical iPhone and writes per-format results for playback, lock screen, Files folder, 1,000-file scan and data survival, with a verdict on the audio and tag libraries. A person owns the iPhone and runs the tests."
+verify = "Both spike reports hold pass or fail per check and format with no pending rows, and a verdict naming the audio library and tag reader."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12", "E01-REQ-13", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17", "E01-REQ-18"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2", "INV-5"]
+context = ["docs/spike-s0-3-playback.md", "docs/spike-s0-4-tags-scan.md", "_bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md", "_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md"]
+references = ["architecture — _bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md (AD-4, AD-8)", "edge cases — _bmad-output/sangeet-v1-docs/05-story-edge-cases.md, sections S0.2 to S0.5"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Developer hardens the tag reader before real libraries are scanned"
+description = "A malformed audio file can no longer crash the app, compressed tags are read, and the TagLib licence, pin and NOTICE are in place. Fuzzing runs on the iPhone from the first story."
+verify = "A fuzzed set of corrupt files scans on a device with every bad file skipped and no crash, and the repository holds a NOTICE and a pinned TagLib source."
+covers = ["E01-REQ-19", "E01-REQ-20", "E01-REQ-21", "E01-REQ-22", "E01-REQ-23", "E01-REQ-24"]
+invariants = ["INV-1", "INV-2", "INV-5"]
+context = ["_bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md", "_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md"]
+references = ["architecture — _bmad-output/sangeet-v1-docs/arch-spine-sangeet/arch-spine-sangeet.md (AD-5, AD-8)", "edge cases — _bmad-output/sangeet-v1-docs/05-story-edge-cases.md, section S0.4"]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
