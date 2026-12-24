@@ -6,6 +6,7 @@ import TrackPlayer, {
   State,
 } from 'react-native-track-player';
 import { SPEED_MAX, SPEED_MIN } from '../../domain/constants';
+import { fileUrl } from '../../domain/paths';
 
 /**
  * Throw-away wrapper for spike S0.3 only. The real PlayerEngine port and
@@ -44,10 +45,7 @@ export function ensureSpikePlayer(): Promise<void> {
   return ready;
 }
 
-/** Encode each path segment so '#' and '?' in file names stay part of the path. */
-export function fileUrl(absolutePath: string): string {
-  return `file://${absolutePath.split('/').map(encodeURIComponent).join('/')}`;
-}
+export { fileUrl };
 
 /** Pitch-preserving algorithm for music; shown in the harness (E01-REQ-14). */
 export const SPIKE_PITCH_ALGORITHM = PitchAlgorithm.Music;

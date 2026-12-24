@@ -66,8 +66,8 @@ describe('first run end to end (E02-REQ-19, 21, 25, 26, 28)', () => {
     await settle();
     expect(has(tree, 'library')).toBe(true);
     expect(has(tree, 'empty-state')).toBe(false);
-    const rows = tree.root.findAll(
-      n => n.props.accessibilityLabel === 'Title, Artist',
+    const rows = tree.root.findAll(n =>
+      String(n.props.accessibilityLabel).startsWith('Title, Artist'),
     );
     expect(rows.length).toBeGreaterThan(0);
     expect(scanner.getState().lastResult?.added).toBe(100);

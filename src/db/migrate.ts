@@ -4,6 +4,7 @@ import type { SqlDriver, SqlExecutor } from '../domain/ports/SqlDriver';
 import { migration0001 } from './migrations/0001_init';
 import { migration0002 } from './migrations/0002_track_key';
 import { migration0003 } from './migrations/0003_scan_guard';
+import { migration0004 } from './migrations/0004_settings';
 
 export interface Migration {
   /** Consecutive integers starting at 1; also the PRAGMA user_version. */
@@ -16,6 +17,7 @@ export const MIGRATIONS: Migration[] = [
   migration0001,
   migration0002,
   migration0003,
+  migration0004,
 ];
 
 export async function readVersion(db: SqlExecutor): Promise<number> {

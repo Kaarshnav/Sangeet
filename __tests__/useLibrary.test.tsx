@@ -16,6 +16,7 @@ const song = (t: string): LibrarySong => ({
   album: 'b',
   durationMs: 1,
   artPath: null,
+  available: true,
 });
 
 it('lets the latest reload win when an older one resolves later', async () => {

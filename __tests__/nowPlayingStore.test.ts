@@ -1,0 +1,103 @@
+import type { LibrarySong } from '../src/domain/ports/LibraryStore';
+import { NowPlayingStore } from '../src/domain/services/NowPlayingStore';
+
+const song = (id: string, available = true): LibrarySong => ({
+  trackId: id,
+  title: id,
+  artist: 'a',
+  album: 'b',
+  durationMs: 1000,
+  artPath: null,
+  available,
+});
+
+const list = [song('a'), song('b'), song('gone', false), song('c')];
+
+describe('queue actions (E03-REQ-17, 18; INV-4)', () => {
+  it('tap replaces the queue with the visible list and makes the song current', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'b');
+    expect(store.getState()).toEqual({
+      queue: ['a', 'b', 'c'],
+      currentId: 'b',
+      playing: true,
+    });
+  });
+
+  it('tapping the current song changes nothing and notifies nobody', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'b');
+    const listener = jest.fn();
+    store.subscribe(listener);
+    const before = store.getState();
+    store.playFrom([song('x'), song('b')], 'b');
+    expect(store.getState()).toBe(before);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('tapping the current song while paused resumes it, queue unchanged', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'b');
+    store.togglePlaying();
+    store.playFrom(list, 'b');
+    expect(store.getState()).toEqual({
+      queue: ['a', 'b', 'c'],
+      currentId: 'b',
+      playing: true,
+    });
+  });
+
+  it('prune drops vanished ids and clears a vanished current song', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'b');
+    store.prune([song('a'), song('b'), song('c', false)]);
+    expect(store.getState().queue).toEqual(['a', 'b']);
+    expect(store.getState().currentId).toBe('b');
+    const listener = jest.fn();
+    store.subscribe(listener);
+    store.prune([song('a'), song('b')]);
+    expect(listener).not.toHaveBeenCalled();
+    store.prune([song('a')]);
+    expect(store.getState()).toEqual({
+      queue: ['a'],
+      currentId: null,
+      playing: false,
+    });
+  });
+
+  it('ignores a tap on an unavailable or unknown song', () => {
+    const store = new NowPlayingStore();
+    store.playFrom(list, 'gone');
+    store.playFrom(list, 'nope');
+    expect(store.getState().currentId).toBeNull();
+  });
+
+  it('play all starts at the first available song, shuffle permutes the queue', () => {
+    const store = new NowPlayingStore(() => 0);
+    store.playAll(list);
+    expect(store.getState().queue).toEqual(['a', 'b', 'c']);
+    expect(store.getState().currentId).toBe('a');
+    store.shuffle(list);
+    const s = store.getState();
+    expect([...s.queue].sort()).toEqual(['a', 'b', 'c']);
+    expect(s.currentId).toBe(s.queue[0]);
+  });
+
+  it('does nothing for an empty or all-unavailable list', () => {
+    const store = new NowPlayingStore();
+    store.playAll([song('x', false)]);
+    store.shuffle([]);
+    expect(store.getState().currentId).toBeNull();
+  });
+
+  it('toggles play state and wraps Next', () => {
+    const store = new NowPlayingStore();
+    store.togglePlaying(); // no song: no-op
+    expect(store.getState().playing).toBe(false);
+    store.playFrom(list, 'c');
+    store.togglePlaying();
+    expect(store.getState().playing).toBe(false);
+    store.next();
+    expect(store.getState().currentId).toBe('a');
+  });
+});

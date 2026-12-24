@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@op-engineering/op-sqlite": "19.0.8",
+    "@shopify/flash-list": "2.3.3",
     "react": "19.3.0",
     "react-native": "0.89.1",
     "react-native-safe-area-context": "5.11.1",

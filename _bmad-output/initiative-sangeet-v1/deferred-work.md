@@ -37,3 +37,13 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-library-scan-first-run/tickets/story-listener-receives-songs-by-open-in-and-airdrop-plan.md`
   summary: Import error wording (storage full, couldn't read) is not in EXPERIENCE.md and says "iPhone".
   evidence: Review against the pickers-and-import contract; ask UX for the copy.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-songs-in-the-app-shell-plan.md`
+  summary: Saved theme is read after the database opens, so a forced Dark or Light can flash the System theme at launch.
+  evidence: ThemeProvider gets settings only once services exist. Unverified on a device; fix by reading the saved value before first paint.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-songs-in-the-app-shell-plan.md`
+  summary: FlashList inside a hidden tab pane may lose its scroll offset.
+  evidence: Shell keeps panes mounted with display none; only mounted state is tested. Settle on the device scroll check (E03-REQ-07, 12).
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-songs-in-the-app-shell-plan.md`
+  summary: Dock card does not grow at large Dynamic Type, landscape dock only trims padding, pulse bars ignore Reduce Motion.
+  evidence: Review against EXPERIENCE.md accessibility and landscape sections.

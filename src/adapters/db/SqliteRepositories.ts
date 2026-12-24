@@ -159,7 +159,23 @@ export class SqliteRepositories implements Repositories, LibraryStore {
       album: String(r.album),
       durationMs: Number(r.duration_ms ?? 0),
       artPath: r.art_path == null ? null : String(r.art_path),
+      available: true, // The scan removes missing files, so every stored row is present.
     }));
+  }
+
+  async getSetting(key: string): Promise<string | null> {
+    const rows = await this.driver.execute(
+      'SELECT value FROM settings WHERE key = ?',
+      [key],
+    );
+    return rows[0]?.value == null ? null : String(rows[0].value);
+  }
+
+  async setSetting(key: string, value: string): Promise<void> {
+    await this.driver.execute(
+      'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      [key, value],
+    );
   }
 
   async markInFlight(reads: InFlightRead[]): Promise<void> {

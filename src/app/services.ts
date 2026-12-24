@@ -6,12 +6,17 @@ import {
   NativeIncomingFiles,
 } from '../adapters/files/NativeImport';
 import { NativeTagReader } from '../adapters/tags/NativeTagReader';
+import { NowPlayingStore } from '../domain/services/NowPlayingStore';
+import type { SettingsStore } from '../domain/ports/SettingsStore';
 import type { IncomingFilesSource } from '../domain/ports/ImportStorage';
 import { ImportService } from '../domain/services/ImportService';
 import { ScanService } from '../domain/services/ScanService';
 
 export interface AppServices {
   store: SqliteRepositories;
+  /** Theme choice; absent in tests that do not need it. */
+  settings?: SettingsStore;
+  nowPlaying?: NowPlayingStore;
   scanner: ScanService;
   /** Absent where import is not wired (tests of other screens). */
   importer?: ImportService;
@@ -27,5 +32,12 @@ export async function createAppServices(): Promise<AppServices> {
   const files = new NativeFileSystem();
   const scanner = new ScanService(files, new NativeTagReader(), store);
   const importer = new ImportService(files, new NativeImportStorage());
-  return { store, scanner, importer, incoming: new NativeIncomingFiles() };
+  return {
+    store,
+    settings: store,
+    nowPlaying: new NowPlayingStore(),
+    scanner,
+    importer,
+    incoming: new NativeIncomingFiles(),
+  };
 }

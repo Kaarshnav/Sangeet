@@ -187,6 +187,7 @@ describe('which screen shows (E02-REQ-19, 21, 25, 26)', () => {
       album: 'X',
       durationMs: 1,
       artPath: null,
+      available: true,
     };
     const open = async () => true;
     const empty = await render(
@@ -215,6 +216,7 @@ describe('which screen shows (E02-REQ-19, 21, 25, 26)', () => {
       album: 'C',
       durationMs: 1,
       artPath: null,
+      available: true,
     };
     const slow = scanState({
       phase: 'scanning',

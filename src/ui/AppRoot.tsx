@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NowPlayingStore } from '../domain/services/NowPlayingStore';
+import { ThemeProvider } from './ThemeProvider';
 import { useTheme } from './theme';
 import { openFilesApp } from '../adapters/files/NativeFileSystem';
 import { createAppServices, type AppServices } from '../app/services';
@@ -12,6 +14,10 @@ import { useImport } from './useImport';
 
 function Library({ services }: { services: AppServices }) {
   const { songs, scan, loaded } = useLibrary(services.store, services.scanner);
+  const nowPlaying = useMemo(
+    () => services.nowPlaying ?? new NowPlayingStore(),
+    [services],
+  );
   // After songs are added the scan picks them up as normal library files (E02-REQ-30).
   const imports = useImport(services.importer, services.incoming, () => {
     services.scanner.requestScan();
@@ -22,6 +28,7 @@ function Library({ services }: { services: AppServices }) {
         <HomeScreen
           songs={songs}
           scan={scan}
+          nowPlaying={nowPlaying}
           onOpenFiles={openFilesApp}
           onRetry={() => {
             services.scanner.requestScan();
@@ -42,17 +49,17 @@ function Library({ services }: { services: AppServices }) {
   );
 }
 
-/** Opens the database, then shows the first-run flow. A bad database shows a short message (INV-5). */
-export function AppRoot(props: { create?: () => Promise<AppServices> }) {
+function Frame({ children }: { children: ReactNode }) {
   const theme = useTheme();
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: theme.page }]}>
-      <AppContent {...props} />
+      {children}
     </SafeAreaView>
   );
 }
 
-function AppContent({
+/** Opens the database, then shows the first-run flow. A bad database shows a short message (INV-5). */
+export function AppRoot({
   create = createAppServices,
 }: {
   create?: () => Promise<AppServices>;
@@ -71,16 +78,23 @@ function AppContent({
     };
   }, [create]);
 
-  if (failed) {
-    return (
-      <View style={styles.center}>
-        <Text accessibilityRole="alert" style={styles.text}>
-          Sangeet could not open its library. Restart the app.
-        </Text>
-      </View>
-    );
-  }
-  return services ? <Library services={services} /> : <ScanningScreen />;
+  return (
+    <ThemeProvider settings={services?.settings}>
+      <Frame>
+        {failed ? (
+          <View style={styles.center}>
+            <Text accessibilityRole="alert" style={styles.text}>
+              Sangeet could not open its library. Restart the app.
+            </Text>
+          </View>
+        ) : services ? (
+          <Library services={services} />
+        ) : (
+          <ScanningScreen />
+        )}
+      </Frame>
+    </ThemeProvider>
+  );
 }
 
 const styles = StyleSheet.create({

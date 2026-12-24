@@ -24,6 +24,8 @@ export interface LibrarySong {
   album: string;
   durationMs: number;
   artPath: string | null;
+  /** False when the file is missing; such a song is greyed, uncounted and never queued (INV-4). */
+  available: boolean;
 }
 
 /** A file marked as being read, so a crash can be traced to it (INV-5). */

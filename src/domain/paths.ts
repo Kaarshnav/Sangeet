@@ -54,3 +54,8 @@ export function toAbsolutePath(documentsDir: string, trackId: string): string {
 export function foldTrackKey(relativePath: string): string {
   return relativePath.normalize('NFC').toLowerCase().normalize('NFC');
 }
+
+/** Encode each path segment so '#', '?' and '%' in file names stay part of the path. */
+export function fileUrl(absolutePath: string): string {
+  return `file://${absolutePath.split('/').map(encodeURIComponent).join('/')}`;
+}

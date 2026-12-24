@@ -48,6 +48,34 @@ test('app source makes no direct network calls', () => {
   expect(offenders).toEqual([]);
 });
 
+test('@shopify/flash-list is JS only and has no networking (story 3.1)', () => {
+  const dir = path.join(root, 'node_modules', '@shopify', 'flash-list');
+  expect(fs.readdirSync(dir).filter(f => f.endsWith('.podspec'))).toEqual([]);
+  const NETWORK = /\bfetch\(|XMLHttpRequest|WebSocket/;
+  const offenders = walk(path.join(dir, 'dist'))
+    .filter(f => f.endsWith('.js'))
+    .filter(f => NETWORK.test(fs.readFileSync(f, 'utf8')));
+  expect(offenders).toEqual([]);
+});
+
+test('shell, songs and theme code use no networking (story 3.1)', () => {
+  const NETWORK =
+    /\bfetch\(|XMLHttpRequest|WebSocket|URLSession|NSURLConnection|https?:\/\//;
+  const files = [
+    ...walk(path.join(root, 'src', 'ui', 'shell')),
+    ...walk(path.join(root, 'src', 'ui', 'songs')),
+    path.join(root, 'src', 'ui', 'ThemeProvider.tsx'),
+    path.join(root, 'src', 'domain', 'services', 'NowPlayingStore.ts'),
+    path.join(root, 'src', 'domain', 'services', 'songs.ts'),
+  ];
+  for (const file of files) {
+    expect({ file, hit: NETWORK.test(fs.readFileSync(file, 'utf8')) }).toEqual({
+      file,
+      hit: false,
+    });
+  }
+});
+
 test('import code uses no networking (INV-1, story 2.2)', () => {
   const files = [
     'src/domain/services/ImportService.ts',

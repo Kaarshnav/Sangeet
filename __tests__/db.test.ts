@@ -29,7 +29,10 @@ describe('migration 0003 scan guard (INV-5)', () => {
     await db.execute(
       "INSERT INTO tracks (track_id, track_key, title) VALUES ('a.mp3', 'a.mp3', 'A')",
     );
-    expect(await runMigrations(db)).toEqual({ fromVersion: 2, toVersion: 3 });
+    expect(await runMigrations(db)).toEqual({
+      fromVersion: 2,
+      toVersion: MIGRATIONS.length,
+    });
     const names = await tableNames(db);
     expect(names).toEqual(
       expect.arrayContaining(['scan_inflight', 'scan_quarantine']),

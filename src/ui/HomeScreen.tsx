@@ -2,17 +2,31 @@ import type { LibrarySong } from '../domain/ports/LibraryStore';
 import type { ScanState } from '../domain/services/ScanService';
 import { selectHomeScreen } from '../domain/services/homeScreen';
 import { EmptyState, ScanErrorScreen, ScanningScreen } from './EmptyState';
-import { LibraryList } from './LibraryList';
+import { useMemo } from 'react';
+import { NowPlayingStore } from '../domain/services/NowPlayingStore';
+import { AppShell } from './shell/AppShell';
 
 interface Props {
   songs: LibrarySong[];
   scan: ScanState;
   onOpenFiles: () => Promise<boolean>;
   onRetry?: () => void;
+  /** Defaults to a fresh in-memory store (tests of the first-run screens). */
+  nowPlaying?: NowPlayingStore;
 }
 
 /** First-run router: scanning, empty, unsupported or the library (REQ-19 to 26). */
-export function HomeScreen({ songs, scan, onOpenFiles, onRetry }: Props) {
+export function HomeScreen({
+  songs,
+  scan,
+  onOpenFiles,
+  onRetry,
+  nowPlaying: provided,
+}: Props) {
+  const nowPlaying = useMemo(
+    () => provided ?? new NowPlayingStore(),
+    [provided],
+  );
   const screen = selectHomeScreen(songs.length, scan);
   switch (screen) {
     case 'scanning':
@@ -26,13 +40,14 @@ export function HomeScreen({ songs, scan, onOpenFiles, onRetry }: Props) {
       return <EmptyState variant={screen} onOpenFiles={onOpenFiles} />;
     default:
       return (
-        <LibraryList
+        <AppShell
           songs={songs}
-          progress={
-            scan.phase === 'scanning' && scan.showProgress
-              ? scan.progress
-              : null
-          }
+          scan={scan}
+          nowPlaying={nowPlaying}
+          onRescan={() => onRetry?.()}
+          onOpenFiles={() => {
+            onOpenFiles();
+          }}
         />
       );
   }
