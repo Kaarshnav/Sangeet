@@ -61,3 +61,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-browses-folders-and-searches-plan.md`
   summary: Search results are not announced to VoiceOver, and the Folders Back row differs from the top-bar Back used on other pages.
   evidence: Review of SearchScreen and FoldersScreen; confirm on the device accessibility pass.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-starts-from-home-plan.md`
+  summary: Home cover tint is a hash of the cover path, not the cover's real colour.
+  evidence: JS cannot read cover pixels without a native module. Epic 4's adaptive backdrop should replace coverTint.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-browse-find-music/tickets/story-listener-starts-from-home-plan.md`
+  summary: Greeting reads "Good evening" from 00:00 to 04:59.
+  evidence: EXPERIENCE.md#home gives only the afternoon range; ask UX whether the small hours need their own greeting.

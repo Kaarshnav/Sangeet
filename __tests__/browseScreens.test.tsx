@@ -60,6 +60,16 @@ async function mount(
       />,
     );
   });
+  // These suites test the Library: start there (the app itself opens on Home).
+  await ReactTestRenderer.act(async () => {
+    tree.root
+      .findAll(
+        n =>
+          n.props.testID === 'tab-library' &&
+          typeof n.props.onPress === 'function',
+      )[0]
+      .props.onPress();
+  });
   mounted.push(tree);
   return { tree, store };
 }

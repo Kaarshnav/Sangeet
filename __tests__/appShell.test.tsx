@@ -61,6 +61,16 @@ async function mount(
       />,
     );
   });
+  // These suites test the Library: start there (the app itself opens on Home).
+  await ReactTestRenderer.act(async () => {
+    tree.root
+      .findAll(
+        n =>
+          n.props.testID === 'tab-library' &&
+          typeof n.props.onPress === 'function',
+      )[0]
+      .props.onPress();
+  });
   mounted.push(tree);
   return { tree, store, onRescan, onOpenFiles };
 }
@@ -194,12 +204,12 @@ describe('tab memory (E03-REQ-07, 12)', () => {
     expect(flat(one(tree, 'pane-library').props.style).display).toBeUndefined();
   });
 
-  it('leaves a slot for Home; Folders and Search are built', async () => {
+  it('builds Home, Folders and Search', async () => {
     const { tree } = await mount([song('a')]);
     await press(tree, 'segment-folders');
     expect(host(tree, 'folders')).toHaveLength(1);
     expect(host(tree, 'search')).toHaveLength(1);
-    expect(host(tree, 'home-slot')).toHaveLength(1);
+    expect(host(tree, 'home')).toHaveLength(1);
   });
 });
 

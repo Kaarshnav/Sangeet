@@ -19,5 +19,5 @@ export const SEGMENTS: { key: SegmentKey; label: string }[] = [
   { key: 'folders', label: 'Folders' },
 ];
 
-/** Library until Home has content (story 3.4); then change this to 'home'. */
-export const INITIAL_TAB: TabKey = 'library';
+/** The app opens on Home (E03-REQ-47). */
+export const INITIAL_TAB: TabKey = 'home';

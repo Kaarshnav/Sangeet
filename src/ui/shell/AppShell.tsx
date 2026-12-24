@@ -4,10 +4,12 @@ import type { LibrarySong } from '../../domain/ports/LibraryStore';
 import type { NowPlayingStore } from '../../domain/services/NowPlayingStore';
 import type { ScanState } from '../../domain/services/ScanService';
 import { buildLibraryIndex } from '../../domain/services/browse';
+import { cleanRecent } from '../../domain/services/home';
 import { AlbumPage } from '../browse/AlbumPage';
 import { AlbumsScreen } from '../browse/AlbumsScreen';
 import { ArtistPage } from '../browse/ArtistPage';
 import { ArtistsScreen } from '../browse/ArtistsScreen';
+import { HomeTab, type HomeChip } from '../home/HomeTab';
 import { FoldersScreen } from '../browse/FoldersScreen';
 import type { BrowseRoute } from '../browse/routes';
 import { SearchScreen } from '../search/SearchScreen';
@@ -31,6 +33,14 @@ interface Props {
   nowPlaying: NowPlayingStore;
   onRescan: () => void;
   onOpenFiles: () => void;
+  /** Extension points for later epics; absent means hidden or inert on Home. */
+  home?: {
+    recent?: LibrarySong[];
+    positionMs?: number;
+    onOpenNowPlaying?: () => void;
+    onOpenFavourites?: () => void;
+    now?: () => Date;
+  };
 }
 
 function Placeholder({ testID, text }: { testID: string; text: string }) {
@@ -54,6 +64,7 @@ export function AppShell({
   nowPlaying,
   onRescan,
   onOpenFiles,
+  home,
 }: Props) {
   const theme = useTheme();
   const { width, height } = useWindowDimensions();
@@ -81,6 +92,15 @@ export function AppShell({
       setTab('search');
     }
     setStack(st => st.slice(0, -1));
+  };
+  const openChip = (chip: HomeChip) => {
+    if (chip === 'favourites') {
+      home?.onOpenFavourites?.();
+      return;
+    }
+    select(chip);
+    setStack([]);
+    setTab('library');
   };
   const selectTab = (k: TabKey) => {
     if (k === 'library') {
@@ -113,6 +133,11 @@ export function AppShell({
   }, [index, scanRunning]);
   const inPage = tab === 'library' && !!(album || artist);
   const np = useNowPlaying(nowPlaying);
+  const homeRecent = home?.recent;
+  const recent = useMemo(
+    () => (homeRecent ? cleanRecent(homeRecent, songs) : undefined),
+    [homeRecent, songs],
+  );
   const current = np.currentId
     ? songs.find(s => s.trackId === np.currentId) ?? null
     : null;
@@ -138,7 +163,17 @@ export function AppShell({
       />
       <View style={styles.flex}>
         <View testID="pane-home" style={pane('home')}>
-          <Placeholder testID="home-slot" text="Home is coming soon." />
+          <HomeTab
+            current={current}
+            positionMs={home?.positionMs}
+            recent={recent}
+            active={tab === 'home'}
+            favouritesEnabled={!!home?.onOpenFavourites}
+            now={home?.now}
+            onOpenChip={openChip}
+            onOpenNowPlaying={home?.onOpenNowPlaying}
+            onPlayRecent={(list, id) => nowPlaying.playFrom(list, id)}
+          />
         </View>
         <View testID="pane-library" style={pane('library')}>
           <View style={[styles.pane, !!(album || artist) && styles.hidden]}>

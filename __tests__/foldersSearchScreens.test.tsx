@@ -51,6 +51,16 @@ async function mount(songs: LibrarySong[], store = new NowPlayingStore()) {
   await ReactTestRenderer.act(async () => {
     tree = ReactTestRenderer.create(<AppShell {...props(songs)} />);
   });
+  // These suites test the Library: start there (the app itself opens on Home).
+  await ReactTestRenderer.act(async () => {
+    tree.root
+      .findAll(
+        n =>
+          n.props.testID === 'tab-library' &&
+          typeof n.props.onPress === 'function',
+      )[0]
+      .props.onPress();
+  });
   mounted.push(tree);
   const update = (s: LibrarySong[]) =>
     ReactTestRenderer.act(async () => {
