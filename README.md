@@ -74,7 +74,7 @@ Open `ios/Sangeet.xcworkspace` in Xcode, select the Sangeet target, set your own
 
 ### Pinned versions
 
-React Native 0.89.1, React 19.3.0, TypeScript 6.0.3 (the version the RN 0.89 template supports; the architecture spine listed 7.1.2 as the registry's latest, which the template does not use), react-native-track-player 4.1.2, @op-engineering/op-sqlite 19.0.8, TagLib 2.3.2 (local podspec). Dependencies are exact; upgrade deliberately, not by accident. Every new dependency is checked for networking code first (AD-11).
+React Native 0.89.1, React 19.3.0, TypeScript 6.0.3 (the version the RN 0.89 template supports; the architecture spine listed 7.1.2 as the registry's latest, which the template does not use), react-native-track-player 4.1.2, @op-engineering/op-sqlite 19.0.8, TagLib 2.3.2 (local podspec, pinned by commit `deadc2990767dfbda0701e0ab35fdeea653db08f`, built with the system zlib). Dependencies are exact; upgrade deliberately, not by accident. Every new dependency is checked for networking code first (AD-11).
 
 iOS deployment target: 15.1 (React Native 0.89's minimum). iPhone 12 shipped with iOS 14 and can run iOS 15 and later, so it is covered. [Verify on a physical iPhone 12-class device.]
 
@@ -98,6 +98,14 @@ node scripts/generate-test-set.mjs --out <dir>
 ```
 
 It writes 1,000 mixed MP3/M4A/FLAC files in subfolders plus an `Edge` folder (zero-byte, corrupt, truncated, 10 MB art, corrupt art, duplicate). Copy the contents into the Sangeet folder in Files. The Tags and scan tab then runs a cold and a warm art scan; the Playback tab shows the pitch algorithm in use.
+
+#### Generate the fuzz set
+
+```
+node scripts/generate-fuzz-set.mjs --out <dir>
+```
+
+Needs ffmpeg, or pass `--mp3`, `--m4a` and `--flac` sample files. It writes 50 damaged files plus `compressed-frame.mp3`. Scan the set on an iPhone in Debug and Release. Expected: no crash, and every file TagLib cannot read is listed as skipped.
 
 ## Project documents
 
@@ -123,3 +131,7 @@ Each screen folder under `_bmad-output/ux/` has an `EXPERIENCE.md` (behavior, co
 5. Spikes (Epic 0): scaffold, playback, tags and scan
 6. Build v1 epic by epic
 7. v2: equalizer
+
+## Licence
+
+Sangeet uses TagLib, which is dual-licensed under LGPL-2.1 and MPL-1.1. We use it under the Mozilla Public License 1.1 (MPL-1.1): file-level copyleft, and static linking on iOS is awkward under LGPL. See `NOTICE`.

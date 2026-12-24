@@ -13,3 +13,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/plan-1-foundation-spikes.md`
   summary: TagLib on malformed files can crash with a signal that catch(...) cannot stop; harden or isolate before epic 2 scans user libraries.
   evidence: TagLibWrapper.mm only catches C++ exceptions; INV-5 requires no crash. Unverified until fuzzed on device.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-foundation-spikes/tickets/story-developer-hardens-the-tag-reader-before-real-libraries-are-scanned-plan.md`
+  summary: Migration 0002 deletes the later of two rows that fold to the same track key.
+  evidence: Cascade removes its favourites and recents, and playlist items keep a path with no row. Unverified; only matters if a database with case-variant rows exists, so confirm none ships before epic 2 release.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-foundation-spikes/tickets/story-developer-hardens-the-tag-reader-before-real-libraries-are-scanned-plan.md`
+  summary: `foldTrackKey` uses toLowerCase, so final sigma and ß/SS are not folded like APFS.
+  evidence: Review reading of `src/domain/paths.ts`; rare in real file names.

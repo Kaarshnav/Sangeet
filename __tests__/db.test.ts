@@ -56,14 +56,17 @@ describe('migrations (NFR-06, AD-9)', () => {
       "INSERT INTO tracks (track_id, title) VALUES ('a.mp3', 'A')",
     );
     const v2: Migration = {
-      version: 2,
+      version: MIGRATIONS.length + 1,
       name: 'add_year',
       async up(tx) {
         await tx.execute('ALTER TABLE tracks ADD COLUMN year INTEGER');
       },
     };
     const result = await runMigrations(db, [...MIGRATIONS, v2]);
-    expect(result).toEqual({ fromVersion: 1, toVersion: 2 });
+    expect(result).toEqual({
+      fromVersion: MIGRATIONS.length,
+      toVersion: MIGRATIONS.length + 1,
+    });
     const rows = await db.execute('SELECT track_id, year FROM tracks');
     expect(rows).toEqual([{ track_id: 'a.mp3', year: null }]);
   });
@@ -75,7 +78,7 @@ describe('migrations (NFR-06, AD-9)', () => {
       "INSERT INTO tracks (track_id, title) VALUES ('a.mp3', 'A')",
     );
     const bad: Migration = {
-      version: 2,
+      version: MIGRATIONS.length + 1,
       name: 'bad',
       async up(tx) {
         await tx.execute('ALTER TABLE tracks ADD COLUMN year INTEGER');
@@ -85,7 +88,7 @@ describe('migrations (NFR-06, AD-9)', () => {
     await expect(
       runMigrations(db, [...MIGRATIONS, bad]),
     ).rejects.toBeInstanceOf(MigrationFailed);
-    expect(await readVersion(db)).toBe(1);
+    expect(await readVersion(db)).toBe(MIGRATIONS.length);
     const cols = await db.execute('PRAGMA table_info(tracks)');
     expect(cols.map(c => c.name)).not.toContain('year');
     expect(await db.execute('SELECT track_id FROM tracks')).toHaveLength(1);
@@ -228,5 +231,41 @@ describe('integrity check (AD-9)', () => {
       execute: async () => [{ integrity_check: 'row 3 missing from index' }],
     };
     await expect(integrityCheck(bad)).rejects.toBeInstanceOf(DbCorrupt);
+  });
+});
+
+describe('migration 0002 track_key (E01-REQ-23)', () => {
+  it('backfills existing rows and keeps the first of folded duplicates', async () => {
+    const db = new NodeSqliteDriver();
+    await runMigrations(db, MIGRATIONS.slice(0, 1));
+    for (const id of ['Ärger.mp3', 'ärger.mp3', 'Other.mp3']) {
+      await db.execute('INSERT INTO tracks (track_id, title) VALUES (?, ?)', [
+        id,
+        'T',
+      ]);
+    }
+    const result = await runMigrations(db);
+    expect(result).toEqual({ fromVersion: 1, toVersion: MIGRATIONS.length });
+    const rows = await db.execute(
+      'SELECT track_id, track_key FROM tracks ORDER BY rowid',
+    );
+    expect(rows).toEqual([
+      { track_id: 'Ärger.mp3', track_key: 'ärger.mp3' },
+      { track_id: 'Other.mp3', track_key: 'other.mp3' },
+    ]);
+  });
+
+  it('treats a case-only non-ASCII rename as one row', async () => {
+    const repos = new SqliteRepositories(new NodeSqliteDriver());
+    await repos.runMigrations();
+    const t = (trackId: string) => ({
+      trackId,
+      title: 'T',
+      sizeBytes: 1,
+      mtimeMs: 1,
+    });
+    expect(await repos.insertTrack(t('Ärger.mp3'))).toBe('inserted');
+    expect(await repos.insertTrack(t('ärger.mp3'))).toBe('duplicate');
+    expect(await repos.trackIds()).toEqual(['Ärger.mp3']);
   });
 });

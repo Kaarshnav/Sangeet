@@ -1,4 +1,5 @@
 import {
+  foldTrackKey,
   normalizeRelativePath,
   toAbsolutePath,
   toTrackId,
@@ -41,5 +42,14 @@ describe('paths (AD-5, INV-2)', () => {
     expect(toAbsolutePath(`${docs}/`, 'Rock/Song.mp3')).toBe(
       `${docs}/Rock/Song.mp3`,
     );
+  });
+});
+
+describe('foldTrackKey', () => {
+  it('folds non-ASCII case and normalises to NFC', () => {
+    expect(foldTrackKey('Ärger.mp3')).toBe(foldTrackKey('ärger.mp3'));
+    expect(foldTrackKey('Cafe\u0301.mp3')).toBe('caf\u00e9.mp3');
+    const key = foldTrackKey('\u0130.mp3');
+    expect(key).toBe(key.normalize('NFC'));
   });
 });

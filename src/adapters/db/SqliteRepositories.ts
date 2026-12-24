@@ -5,7 +5,7 @@ import type {
   TrackInsert,
 } from '../../domain/ports/Repositories';
 import type { SqlDriver, SqlExecutor } from '../../domain/ports/SqlDriver';
-import { normalizeRelativePath } from '../../domain/paths';
+import { foldTrackKey, normalizeRelativePath } from '../../domain/paths';
 
 /** Driver-agnostic Repositories; the op-sqlite driver is injected at the edge. */
 export class SqliteRepositories implements Repositories {
@@ -29,13 +29,21 @@ export class SqliteRepositories implements Repositories {
 
   async insertTrack(track: TrackInsert): Promise<InsertOutcome> {
     const trackId = normalizeRelativePath(track.trackId);
-    // Duplicates (any case, NFC-equal) are rejected by the unique primary key.
+    // Duplicates are rejected by the primary key (ASCII case, NFC) and by the
+    // unique Unicode-folded track_key (non-ASCII case). First spelling wins.
     const rows = await this.driver.execute(
-      `INSERT INTO tracks (track_id, title, size_bytes, mtime_ms, added_at)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(track_id) DO NOTHING
+      `INSERT INTO tracks (track_id, track_key, title, size_bytes, mtime_ms, added_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT DO NOTHING
        RETURNING track_id`,
-      [trackId, track.title, track.sizeBytes, track.mtimeMs, Date.now()],
+      [
+        trackId,
+        foldTrackKey(trackId),
+        track.title,
+        track.sizeBytes,
+        track.mtimeMs,
+        Date.now(),
+      ],
     );
     return rows.length === 1 ? 'inserted' : 'duplicate';
   }

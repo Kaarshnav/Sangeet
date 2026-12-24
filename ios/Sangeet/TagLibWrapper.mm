@@ -39,6 +39,25 @@ static NSNumber *_Nullable LeadingNumber(NSString *_Nullable s) {
 @implementation TagLibWrapper
 
 + (nullable NSDictionary<NSString *, id> *)readTagsAtPath:(NSString *)path error:(NSError **)error {
+  // Early rejection: zero-byte and sub-header files never reach the parser.
+  NSDictionary<NSFileAttributeKey, id> *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
+  if (attrs == nil || [attrs fileSize] < 16) {
+    if (error) {
+      *error = [NSError errorWithDomain:@"TagLib" code:1 userInfo:@{NSLocalizedDescriptionKey : @"Unreadable or unsupported file"}];
+    }
+    return nil;
+  }
+  @try {
+    return [self parseTagsAtPath:path error:error];
+  } @catch (NSException *exception) {
+    if (error) {
+      *error = [NSError errorWithDomain:@"TagLib" code:3 userInfo:@{NSLocalizedDescriptionKey : @"Tag parser raised an exception"}];
+    }
+    return nil;
+  }
+}
+
++ (nullable NSDictionary<NSString *, id> *)parseTagsAtPath:(NSString *)path error:(NSError **)error {
   NSMutableDictionary<NSString *, id> *out = [NSMutableDictionary dictionary];
   try {
     TagLib::FileRef ref(path.fileSystemRepresentation);

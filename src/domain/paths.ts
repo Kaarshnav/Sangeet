@@ -45,3 +45,12 @@ export function toAbsolutePath(documentsDir: string, trackId: string): string {
     trackId,
   )}`;
 }
+
+/**
+ * Unicode-folded key for case-insensitive identity (E01-REQ-23). SQLite NOCASE
+ * folds ASCII only, so `Ärger.mp3` and `ärger.mp3` need this JS fold. The
+ * track id keeps its original case; only this key is lowercased.
+ */
+export function foldTrackKey(relativePath: string): string {
+  return relativePath.normalize('NFC').toLowerCase().normalize('NFC');
+}

@@ -1,0 +1,10 @@
+Sangeet bundles third-party software.
+
+TagLib (https://taglib.org), version 2.3.2, commit deadc2990767dfbda0701e0ab35fdeea653db08f.
+Copyright (C) the TagLib contributors.
+TagLib is dual-licensed under the GNU LGPL 2.1 and the Mozilla Public License 1.1.
+Sangeet uses TagLib under the Mozilla Public License 1.1 (MPL-1.1),
+https://www.mozilla.org/MPL/1.1/. Source for TagLib is available from the
+repository above at the pinned commit.
+
+zlib is used from the iOS system library and is not bundled.

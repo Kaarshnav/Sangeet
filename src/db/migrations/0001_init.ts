@@ -5,8 +5,7 @@ import type { Migration } from '../migrate';
  *
  * - tracks.track_id is the NFC relative path (AD-5). The primary key uses
  *   COLLATE NOCASE so `Song.mp3` and `song.mp3` are one row (INV-2). NOCASE
- *   folds ASCII only; iOS file names differing in non-ASCII case are rare and
- *   covered by [Verify] on device.
+ *   folds ASCII only; non-ASCII case is handled by track_key (migration 0002).
  * - playlist_items.track_id has NO foreign key to tracks (AD-6), so a missing
  *   file shows as "Unavailable" via a left join and a returning file matches.
  * - favourites and recents reference tracks and cascade on delete (AD-6).
