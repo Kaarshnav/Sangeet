@@ -6,6 +6,8 @@ import { migration0002 } from './migrations/0002_track_key';
 import { migration0003 } from './migrations/0003_scan_guard';
 import { migration0004 } from './migrations/0004_settings';
 import { migration0005 } from './migrations/0005_album_fields';
+import { migration0006 } from './migrations/0006_playlist_index';
+import { migration0007 } from './migrations/0007_playlist_item_key';
 
 export interface Migration {
   /** Consecutive integers starting at 1; also the PRAGMA user_version. */
@@ -20,6 +22,8 @@ export const MIGRATIONS: Migration[] = [
   migration0003,
   migration0004,
   migration0005,
+  migration0006,
+  migration0007,
 ];
 
 export async function readVersion(db: SqlExecutor): Promise<number> {

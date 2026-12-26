@@ -7,3 +7,4 @@ export type * from './ImportStorage';
 export type * from './SettingsStore';
 export type * from './PlayerEngine';
 export type * from './SessionStore';
+export type * from './PlaylistStore';

@@ -17,6 +17,8 @@ interface Props {
   onSettings?: () => void;
   onRescan: () => void;
   onOpenFiles: () => void;
+  /** Playlists tab: adds New playlist to the menu (E05-REQ-04). */
+  onNewPlaylist?: () => void;
 }
 
 /** The equalizer slot is reserved for v2 and not rendered (REQ-05). */
@@ -28,23 +30,26 @@ export function TopBar({
   onSettings,
   onRescan,
   onOpenFiles,
+  onNewPlaylist,
 }: Props) {
   const theme = useTheme();
-  const openMenu = () =>
+  const openMenu = () => {
+    const entries: [string, () => void][] = [
+      ...(onNewPlaylist
+        ? [['New playlist', onNewPlaylist] as [string, () => void]]
+        : []),
+      ['Rescan library', onRescan],
+      ['Open Sangeet folder in Files', onOpenFiles],
+    ];
     ActionSheetIOS.showActionSheetWithOptions(
       {
-        options: ['Rescan library', 'Open Sangeet folder in Files', 'Cancel'],
-        cancelButtonIndex: 2,
+        options: [...entries.map(e => e[0]), 'Cancel'],
+        cancelButtonIndex: entries.length,
         userInterfaceStyle: theme.dark ? 'dark' : 'light',
       },
-      i => {
-        if (i === 0) {
-          onRescan();
-        } else if (i === 1) {
-          onOpenFiles();
-        }
-      },
+      i => entries[i]?.[1](),
     );
+  };
   return (
     <View testID="top-bar" style={styles.bar}>
       {isHome ? (

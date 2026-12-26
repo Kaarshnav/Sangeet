@@ -18,6 +18,7 @@ import { Cover } from '../songs/Cover';
 import { PulseBars } from '../songs/PulseBars';
 import { useNowPlaying } from '../songs/useNowPlaying';
 import { MIN_TOUCH, useTheme } from '../theme';
+import { usePlaylistActions } from '../playlists/playlistActions';
 import { PlayButtons } from './PlayButtons';
 
 interface Props {
@@ -29,6 +30,7 @@ interface Props {
 /** Album page: header, then tracks by disc and number (REQ-29 to 33, 38). */
 export function AlbumPage({ album, nowPlaying, onOpenArtist }: Props) {
   const theme = useTheme();
+  const playlists = usePlaylistActions();
   const state = useNowPlaying(nowPlaying);
   const rows = useMemo(() => albumRows(album), [album]);
   const extra = useMemo(
@@ -80,6 +82,12 @@ export function AlbumPage({ album, nowPlaying, onOpenArtist }: Props) {
         canShuffle={n > 1}
         onPlay={() => nowPlaying.playAll(album.songs)}
         onShuffle={() => nowPlaying.shuffle(album.songs)}
+        onAddAll={
+          playlists
+            ? () =>
+                playlists.addToPlaylist(album.songs.filter(s => s.available))
+            : undefined
+        }
       />
     </View>
   );

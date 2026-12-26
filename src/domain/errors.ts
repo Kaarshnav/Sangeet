@@ -64,3 +64,10 @@ export class StorageFull extends AppError {
     super('StorageFull', 'Not enough storage to copy the file', cause);
   }
 }
+
+/** The playlist was deleted before the change reached the database. */
+export class PlaylistGone extends AppError {
+  constructor(id: number) {
+    super('PlaylistGone', `Playlist ${id} no longer exists`);
+  }
+}

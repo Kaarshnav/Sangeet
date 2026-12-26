@@ -95,3 +95,10 @@
 - source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-play-music/tickets/story-listener-manages-the-queue-and-resumes-where-they-left-off-plan.md`
   summary: Queue "Next from" label always reads "your library"; drag-to-reorder has no auto-scroll; row menu is an Alert.
   evidence: Lists carry no name until playlists exist; contract asks for an anchored menu. Revisit after epic 5 and the device drag check.
+
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-playlists/tickets/story-listener-builds-and-plays-playlists-plan.md`
+  summary: Playlist drag has no auto-scroll, the dragged row may draw under later rows inside FlashList cells, and Move up/down exists only as a VoiceOver action.
+  evidence: Review of PlaylistDetail drag; sighted users with a 5,000-song playlist can reorder only within the visible window. Check on a device.
+- source_plan: `_bmad-output/initiative-sangeet-v1/tickets/epic-playlists/tickets/story-listener-builds-and-plays-playlists-plan.md`
+  summary: Playlist copy not in the contract: bulk add when all songs are held, "Added N to name", "Couldn't save. Try again.", "This playlist no longer exists".
+  evidence: Implementer-chosen wording; ask UX for copy.

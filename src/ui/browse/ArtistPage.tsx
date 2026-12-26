@@ -8,6 +8,7 @@ import { useNowPlaying } from '../songs/useNowPlaying';
 import { useTheme } from '../theme';
 import { AlbumGrid } from './AlbumGrid';
 import { ArtistCollage } from './ArtistAvatar';
+import { usePlaylistActions } from '../playlists/playlistActions';
 import { PlayButtons } from './PlayButtons';
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
 /** Artist page: collage, counts, Play, Shuffle, Albums grid, Songs list (REQ-37, 38). */
 export function ArtistPage({ artist, nowPlaying, onOpenAlbum }: Props) {
   const theme = useTheme();
+  const playlists = usePlaylistActions();
   const state = useNowPlaying(nowPlaying);
   const extra = useMemo(
     () => ({ current: state.currentId, playing: state.playing }),
@@ -55,6 +57,12 @@ export function ArtistPage({ artist, nowPlaying, onOpenAlbum }: Props) {
           canShuffle={n > 0}
           onPlay={() => nowPlaying.playAll(artist.songs)}
           onShuffle={() => nowPlaying.shuffle(artist.songs)}
+          onAddAll={
+            playlists
+              ? () =>
+                  playlists.addToPlaylist(artist.songs.filter(s => s.available))
+              : undefined
+          }
         />
       </View>
       <Text

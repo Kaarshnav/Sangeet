@@ -4,6 +4,7 @@ import { selectHomeScreen } from '../domain/services/homeScreen';
 import { EmptyState, ScanErrorScreen, ScanningScreen } from './EmptyState';
 import { useMemo } from 'react';
 import type { PlaybackNotice } from '../domain/services/playbackSignals';
+import type { PlaylistService } from '../domain/services/PlaylistService';
 import { NowPlayingStore } from '../domain/services/NowPlayingStore';
 import { AppShell } from './shell/AppShell';
 
@@ -15,6 +16,7 @@ interface Props {
   /** Defaults to a fresh in-memory store (tests of the first-run screens). */
   nowPlaying?: NowPlayingStore;
   notice?: PlaybackNotice;
+  playlists?: PlaylistService;
 }
 
 /** First-run router: scanning, empty, unsupported or the library (REQ-19 to 26). */
@@ -25,6 +27,7 @@ export function HomeScreen({
   onRetry,
   nowPlaying: provided,
   notice,
+  playlists,
 }: Props) {
   const nowPlaying = useMemo(
     () => provided ?? new NowPlayingStore(),
@@ -48,6 +51,7 @@ export function HomeScreen({
           scan={scan}
           nowPlaying={nowPlaying}
           notice={notice}
+          playlists={playlists}
           onRescan={() => onRetry?.()}
           onOpenFiles={() => {
             onOpenFiles();

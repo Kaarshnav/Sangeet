@@ -49,6 +49,7 @@ function Library({ services }: { services: AppServices }) {
           scan={scan}
           nowPlaying={nowPlaying}
           notice={services.playback?.notice}
+          playlists={services.playlists}
           onOpenFiles={openFilesApp}
           onRetry={() => {
             services.scanner.requestScan();

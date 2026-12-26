@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { LibrarySong } from '../../domain/ports/LibraryStore';
 import type { NowPlayingStore } from '../../domain/services/NowPlayingStore';
@@ -6,6 +6,7 @@ import type { PlaybackNotice } from '../../domain/services/playbackSignals';
 import type { ScanState } from '../../domain/services/ScanService';
 import { buildLibraryIndex } from '../../domain/services/browse';
 import { cleanRecent } from '../../domain/services/home';
+import type { PlaylistService } from '../../domain/services/PlaylistService';
 import { AlbumPage } from '../browse/AlbumPage';
 import { AlbumsScreen } from '../browse/AlbumsScreen';
 import { ArtistPage } from '../browse/ArtistPage';
@@ -13,6 +14,10 @@ import { ArtistsScreen } from '../browse/ArtistsScreen';
 import { HomeTab, type HomeChip } from '../home/HomeTab';
 import { FoldersScreen } from '../browse/FoldersScreen';
 import type { BrowseRoute } from '../browse/routes';
+import { PlaylistProvider } from '../playlists/PlaylistContext';
+import { PlaylistDetail } from '../playlists/PlaylistDetail';
+import { PlaylistsTab } from '../playlists/PlaylistsTab';
+import { usePlaylistActions } from '../playlists/playlistActions';
 import { SearchScreen } from '../search/SearchScreen';
 import { SongsScreen } from '../songs/SongsScreen';
 import { SongMenuProvider } from '../songs/SongMenuContext';
@@ -38,6 +43,8 @@ interface Props {
   onOpenFiles: () => void;
   /** Playback messages; shown at the top of the player too, which covers the app's own toast. */
   notice?: PlaybackNotice;
+  /** Playlists (story 5.1); without it the Playlists tab stays a placeholder. */
+  playlists?: PlaylistService;
   /** Extension points for later epics; absent means hidden or inert on Home. */
   home?: {
     recent?: LibrarySong[];
@@ -63,16 +70,32 @@ function Placeholder({ testID, text }: { testID: string; text: string }) {
  * Top bar, four tab panes and the dock. Every pane stays mounted and is only
  * hidden, so a tab keeps its scroll position (REQ-07).
  */
-export function AppShell({
+export function AppShell(props: Props) {
+  const body = <Shell {...props} />;
+  return props.playlists ? (
+    <PlaylistProvider service={props.playlists} library={props.songs}>
+      {body}
+    </PlaylistProvider>
+  ) : (
+    body
+  );
+}
+
+function Shell({
   songs,
   scan,
   nowPlaying,
   onRescan,
   onOpenFiles,
   notice,
+  playlists,
   home,
 }: Props) {
   const theme = useTheme();
+  const playlistActions = usePlaylistActions();
+  // The playlist opened from the Playlists tab; it keeps the tab's pane (E05-REQ-14).
+  const [playlistId, setPlaylistId] = useState<number | null>(null);
+  const closePlaylist = useCallback(() => setPlaylistId(null), []);
   const { width, height } = useWindowDimensions();
   const [tab, setTab] = useState<TabKey>(INITIAL_TAB);
   const [segment, setSegment] = useState<SegmentKey>('songs');
@@ -165,14 +188,21 @@ export function AppShell({
         testID="app-shell"
         style={[styles.flex, { backgroundColor: theme.page }]}
       >
-        <TopBar
-          isHome={tab === 'home'}
-          title={inPage ? '' : title}
-          onHome={() => setTab('home')}
-          onBack={inPage ? back : undefined}
-          onRescan={onRescan}
-          onOpenFiles={onOpenFiles}
-        />
+        {tab === 'playlists' && playlistId !== null ? null : (
+          <TopBar
+            isHome={tab === 'home'}
+            title={inPage ? '' : title}
+            onHome={() => setTab('home')}
+            onBack={inPage ? back : undefined}
+            onRescan={onRescan}
+            onOpenFiles={onOpenFiles}
+            onNewPlaylist={
+              tab === 'playlists' && playlistActions
+                ? () => playlistActions.newPlaylist()
+                : undefined
+            }
+          />
+        )}
         <View style={styles.flex}>
           <View testID="pane-home" style={pane('home')}>
             <HomeTab
@@ -238,10 +268,32 @@ export function AppShell({
             ) : null}
           </View>
           <View testID="pane-playlists" style={pane('playlists')}>
-            <Placeholder
-              testID="playlists-slot"
-              text="Playlists are coming soon."
-            />
+            {playlists ? (
+              playlistId !== null ? (
+                <PlaylistDetail
+                  key={playlistId}
+                  service={playlists}
+                  id={playlistId}
+                  library={songs}
+                  active={tab === 'playlists'}
+                  nowPlaying={nowPlaying}
+                  onBack={closePlaylist}
+                  onClosed={closePlaylist}
+                />
+              ) : (
+                <PlaylistsTab
+                  service={playlists}
+                  library={songs}
+                  active={tab === 'playlists'}
+                  onOpen={setPlaylistId}
+                />
+              )
+            ) : (
+              <Placeholder
+                testID="playlists-slot"
+                text="Playlists are coming soon."
+              />
+            )}
           </View>
           <View testID="pane-search" style={pane('search')}>
             <SearchScreen

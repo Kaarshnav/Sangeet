@@ -26,6 +26,8 @@ import { SeekBar } from './SeekBar';
 import { SpeedSheet } from './SpeedSheet';
 import { useNowPlaying } from '../songs/useNowPlaying';
 import { QueueScreen } from '../queue/QueueScreen';
+import { usePlaylistActions } from '../playlists/playlistActions';
+import { PlaylistOverlayHost } from '../playlists/PlaylistContext';
 
 export const MESSAGE_FILE_MISSING =
   'File not found. It may have been deleted or renamed.';
@@ -58,6 +60,12 @@ interface Props {
 export function NowPlayingScreen({ visible, library, ...rest }: Props) {
   const reduceMotion = useReduceMotion();
   const [queueOpen, setQueueOpen] = useState(false);
+  const playlistActions = usePlaylistActions();
+  const setPlayerVisible = playlistActions?.setPlayerVisible;
+  useEffect(() => {
+    setPlayerVisible?.(visible);
+    return () => setPlayerVisible?.(false);
+  }, [visible, setPlayerVisible]);
   useEffect(() => {
     if (!visible) {
       setQueueOpen(false);
@@ -78,6 +86,7 @@ export function NowPlayingScreen({ visible, library, ...rest }: Props) {
       ]}
     >
       <Player {...rest} onOpenQueue={openQueue} reduceMotion={reduceMotion} />
+      <PlaylistOverlayHost origin="player" />
       {library ? (
         <QueueScreen
           visible={queueOpen && visible}
@@ -110,6 +119,7 @@ function Player({
   const progress = useProgress(store);
   const [speedOpen, setSpeedOpen] = useState(false);
   const { cue, show } = useJumpCue();
+  const playlists = usePlaylistActions();
 
   const landscape = width > height;
   const missing = !!song && !song.available;
@@ -374,6 +384,17 @@ function Player({
             {`${formatSpeed(modes.rate)}×`}
           </Text>
         </Pressable>
+        {playlists && !missing ? (
+          <Pressable
+            testID="np-playlist"
+            accessibilityRole="button"
+            accessibilityLabel="Add to playlist"
+            onPress={() => playlists.addToPlaylist([song], 'player')}
+            style={[styles.chip, { borderColor: inkSecondary }]}
+          >
+            <Text style={[styles.chipText, { color: ink }]}>+ Playlist</Text>
+          </Pressable>
+        ) : null}
         {cue ? (
           <Text
             testID="np-cue"

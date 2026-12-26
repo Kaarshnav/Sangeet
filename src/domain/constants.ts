@@ -32,3 +32,5 @@ export const UNSUPPORTED_AUDIO_EXTENSIONS = [
 export const PREVIOUS_RESTART_MS = 3000;
 /** Long press on Next or Previous jumps this much song time (E04-REQ-31, 32, 36). */
 export const JUMP_MS = 30000;
+/** Playlist names are at most this many characters (E05-REQ-04). */
+export const PLAYLIST_NAME_MAX = 60;

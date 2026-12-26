@@ -242,13 +242,17 @@ describe('repositories (NFR-05, NFR-06, INV-2)', () => {
       mtimeMs: 1,
     });
     await db.execute("INSERT INTO playlists (id, name) VALUES (1, 'P')");
-    await db.execute("INSERT INTO playlist_items VALUES (1, 'a.mp3', 0)");
+    await db.execute(
+      "INSERT INTO playlist_items (playlist_id, track_id, position) VALUES (1, 'a.mp3', 0)",
+    );
     await db.execute("INSERT INTO favourites (track_id) VALUES ('a.mp3')");
     await db.execute("DELETE FROM tracks WHERE track_id = 'a.mp3'");
     expect(await db.execute('SELECT * FROM playlist_items')).toHaveLength(1);
     expect(await db.execute('SELECT * FROM favourites')).toHaveLength(0);
     await expect(
-      db.execute("INSERT INTO playlist_items VALUES (1, 'A.MP3', 1)"),
+      db.execute(
+        "INSERT INTO playlist_items (playlist_id, track_id, position) VALUES (1, 'A.MP3', 1)",
+      ),
     ).rejects.toThrow();
   });
 });

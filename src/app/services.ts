@@ -12,6 +12,7 @@ import type { SettingsStore } from '../domain/ports/SettingsStore';
 import type { IncomingFilesSource } from '../domain/ports/ImportStorage';
 import { PlaybackService } from '../domain/services/PlaybackService';
 import { ImportService } from '../domain/services/ImportService';
+import { PlaylistService } from '../domain/services/PlaylistService';
 import { SessionService } from '../domain/services/SessionService';
 import { ScanService } from '../domain/services/ScanService';
 
@@ -24,6 +25,8 @@ export interface AppServices {
   playback?: PlaybackService;
   /** Saves and restores the play session; absent in tests of other screens. */
   session?: SessionService;
+  /** Playlists; absent in tests of other screens. */
+  playlists?: PlaylistService;
   scanner: ScanService;
   /** Absent where import is not wired (tests of other screens). */
   importer?: ImportService;
@@ -61,6 +64,7 @@ export async function createAppServices(): Promise<AppServices> {
     settings: store,
     nowPlaying,
     playback,
+    playlists: new PlaylistService(store),
     scanner,
     importer,
     incoming: new NativeIncomingFiles(),
